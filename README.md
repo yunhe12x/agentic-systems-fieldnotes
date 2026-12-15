@@ -1,6 +1,6 @@
 # Agent Runtime · 企业智能体平台与执行恢复
 
-[工程案例 / Case study](https://yunhe12x.github.io/agentic-systems-fieldnotes/#case) · [检修请求排查 / Investigation](https://yunhe12x.github.io/agentic-systems-fieldnotes/#investigation) · [测试依据 / Evidence](https://yunhe12x.github.io/agentic-systems-fieldnotes/#case-proof) · [English field guide](https://yunhe12x.github.io/agentic-systems-fieldnotes/#overview) · [个人主页 / Portfolio](https://yunhe12x.github.io/haokun12x.github.io/#agent-runtime)
+[工程案例 / Case study](https://yunhe12x.github.io/agentic-systems-fieldnotes/#case) · [检修请求排查 / Investigation](https://yunhe12x.github.io/agentic-systems-fieldnotes/#investigation) · [测试依据 / Evidence](https://yunhe12x.github.io/agentic-systems-fieldnotes/#case-proof) · [English field guide](https://yunhe12x.github.io/agentic-systems-fieldnotes/#overview) · [个人主页 / Portfolio](https://yunhe12x.github.io/#agent-runtime)
 
 我在企业办公与运维智能体项目中担任总架构师，负责 LangGraph 流程设计，以及按部门和会话划分工具、文件与知识访问范围。首页用一张合成工单解释外部操作的恢复边界。检修报告案例接着把“没有收到结果”拆成会话、证据、工具、导出、业务权限和外部回执六个可重现的问题。Rust 参考内核独立验证执行语义，浏览器在本地模拟核对结果，不连接实际业务系统。
 
