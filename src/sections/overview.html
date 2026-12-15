@@ -1,6 +1,6 @@
 <section id="overview" class="ov-section shell" aria-labelledby="ov-title">
   <div class="ov-kicker"><span>00 / THE SYSTEM AT A GLANCE</span><span>WATCH THE TOUR · THEN FOLLOW ONE REQUEST</span></div>
-  <div class="ov-heading"><h2 id="ov-title">One question.<br><em>Six stops to an answer.</em></h2><p>Before the details: this is the whole system in one picture. A question passes an access check, picks up its department’s scope, runs through the Agent loop, leaves files in the right store, and streams back to the screen. Every later chapter zooms into one of these stops.</p></div>
+  <div class="ov-heading"><h2 id="ov-title">One question.<br><em>Six stops to an answer.</em></h2><p>Use the short travel-policy example to locate the same boundaries as the maintenance request. Watch which component can verify access, what the tool actually found, where a draft lives and what the browser can show.</p></div>
   <div class="ov-intro">
     <figure class="ov-video">
       <video id="ov-video" controls preload="metadata" playsinline poster="./assets/explainer-poster.jpg" aria-describedby="ov-video-caption">
@@ -19,7 +19,7 @@
     </figure>
     <nav class="ov-guide" aria-label="How this guide is organized">
       <span class="ov-overline">HOW TO READ THIS GUIDE</span>
-      <a href="#part-behaviour"><b>I</b><span><strong>How it behaves</strong><small>The Agent loop step by step, then six real requests.</small></span><i>01–02</i></a>
+      <a href="#part-behaviour"><b>I</b><span><strong>How it behaves</strong><small>The Agent loop step by step, then six source-based traces.</small></span><i>01–02</i></a>
       <a href="#part-built"><b>II</b><span><strong>How it’s built</strong><small>Files and storage, access checks, and what crosses the wire.</small></span><i>03–05</i></a>
       <a href="#part-choices"><b>III</b><span><strong>Design choices</strong><small>Backends, Agent strategies, deployment, and where it fits.</small></span><i>06–09</i></a>
       <a href="#engineering-reference"><b>+</b><span><strong>Reference labs</strong><small>Optional deep dives: runtime kernel, failure lab, theory.</small></span><i>opt.</i></a>
@@ -27,6 +27,30 @@
     </nav>
   </div>
 
+  <details class="ov-schematic">
+    <summary>Inspect the Agent decision loop and the application configuration</summary>
+    <div class="hero atlas-hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> CODE-GROUNDED / ENTERPRISE AGENTIC SYSTEMS</div>
+        <h3>The Agent decision loop</h3>
+        <p class="hero-description">The model chooses which tool to call and adapts to the observation it gets back. The runtime enforces the limits on data, files and actions throughout that loop. All examples use synthetic data.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#overview" data-play-tour><span aria-hidden="true">▶</span> Watch the 71-second tour</a><a class="text-link" href="#request-lifecycle">Jump to the Agent loop <span aria-hidden="true">→</span></a></div>
+        <div class="hero-context"><span class="tiny-square" aria-hidden="true"></span> LangGraph application and separate Rust reference kernel.<br><span class="context-indent">Current behavior and production extensions are marked separately.</span></div>
+      </div>
+      <div class="atlas-cutaway atlas-adaptive" role="img" aria-label="An adaptive Agent receives the user request, scoped resources, tools and conversation state. It may answer, plan, delegate or use a tool. Tool observations return to the model to revise the next action. The sequence is chosen at runtime.">
+        <div class="atlas-console-head"><span><i></i> AGENT / DECISION LOOP</span><span>CODE-GROUNDED</span></div>
+        <div class="adaptive-inputs"><div><span>REQUEST</span><strong>What the user needs</strong></div><div><span>DEPARTMENT</span><strong>Scoped backend &amp; knowledge</strong></div><div><span>RESOURCES</span><strong>Conversation + files</strong></div><div><span>CAPABILITIES</span><strong>Registered tools + subagents</strong></div></div>
+        <div class="adaptive-join" aria-hidden="true">↓ &nbsp; CONTEXT + INSTRUCTIONS &nbsp; ↓</div>
+        <div class="adaptive-model"><span>MODEL DECIDES THE NEXT ACTION</span><strong>Enough evidence to answer?</strong><small>Choose a tool · revise a plan · delegate · respond</small></div>
+        <div class="adaptive-loop"><div><span>ACT</span><strong>Call a tool</strong><small>Typed arguments, real resources</small></div><span class="adaptive-loop-arrow" aria-hidden="true">→</span><div><span>OBSERVE</span><strong>Inspect the result</strong><small>Evidence, error, or missing data</small></div></div>
+        <div class="adaptive-feedback"><span aria-hidden="true">↖</span> Return the observation to the model.<br>Refine, retry where appropriate, or explain the limit.</div>
+        <div class="adaptive-output"><span>WHEN THE MODEL RETURNS NO TOOL CALL</span><strong>Answer + citations + state files</strong><small>UI rendering and file export remain separate application services.</small></div>
+        <div class="atlas-console-foot"><span>OPTIONAL PLANNING · ADAPTIVE TOOL USE</span><span>ONE LOOP, DIFFERENT PATHS</span></div>
+      </div>
+    </div>
+    <div class="atlas-inventory"><div><strong>02</strong><span>application profiles<small>office &amp; operations</small></span></div><div><strong>10</strong><span>department backends<small>configured process boundaries</small></span></div><div><strong>03</strong><span>storage behaviors<small>state · workspace · knowledge</small></span></div><div><strong>04</strong><span>model provider options<small>configuration, not task routing</small></span></div></div>
+    <div class="atlas-reading-key"><span class="atlas-key-current">IMPLEMENTED</span><p>Observed contracts in the checked application and its installed runtime.</p><span class="atlas-key-target">EXTENSION</span><p>Proposed integration or production infrastructure, not a shipped capability.</p></div>
+  </details>
   <div id="ov-lab" class="ov-lab">
     <div class="ov-bar"><span class="ov-bar-title"><i aria-hidden="true"></i> SYSTEM MAP / ONE REQUEST, END TO END</span><div class="ov-bar-actions"><button id="ov-play" type="button" aria-pressed="false">▶ Auto-tour</button><button id="ov-prev" type="button" aria-label="Previous stop">←</button><button id="ov-next" type="button" aria-label="Next stop">→</button></div></div>
     <div class="ov-map" aria-label="System map. Select a stop to read what happens there.">

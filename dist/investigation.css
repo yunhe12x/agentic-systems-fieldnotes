@@ -1,0 +1,54 @@
+/* The same case-study language applies to this diagnostic walk-through. */
+#investigation[lang="zh-CN"] [lang="en"], #investigation[lang="en"] [lang="zh-CN"] { display: none }
+#investigation { --iq-teal: #075f5b; padding-block: 40px 46px; border-top: 1px solid var(--line); }
+#investigation[lang="zh-CN"] { font-family: "PingFang SC", "Microsoft YaHei", sans-serif }
+.iq-heading, .iq-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px 22px; flex-wrap: wrap; }
+.iq-label { font: 600 11px/1.6 var(--mono); color: var(--iq-teal); letter-spacing: .06em; margin: 0 0 14px; }
+.iq-heading > div:first-child { max-width: 860px; }
+.iq-heading h2 { text-wrap: balance; font-size: clamp(25px, 3.5vw, 43px); letter-spacing: -.04em; line-height: 1.28; }
+#investigation > p { font-size: 16px; line-height: 1.85; color: var(--muted); margin: 16px 0 25px; max-width: 59em; }
+.iq-console, .case-deep-link { position: relative; }
+.iq-marker { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; pointer-events: none; }
+.case-deep-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--case-border); }
+.case-deep-link b { flex: 1 1 100%; color: var(--case-text); font-size: 15px; line-height: 1.6; }
+.case-deep-link a { color: var(--case-cyan); font-size: 13px; }
+.case-deep-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.iq-console { display: grid; grid-template-columns: minmax(200px, 25%) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.iq-console nav { padding: 12px; background: var(--atlas-night); color: #d9e6f2; border-radius: 11px 0 0 11px; display: grid; align-content: start; gap: 4px; }
+.iq-console nav a { display: flex; align-items: center; gap: 12px; min-height: 55px; font: 500 15px/1.5 var(--sans); padding: 8px 14px; border-radius: 6px; scroll-margin-top: 115px; }
+.iq-console nav a b { font: 500 11px var(--mono); color: var(--atlas-teal); }
+.iq-console nav a:hover { background: #243848; }
+.iq-console nav a[aria-current] { color: #092a2c; background: var(--atlas-teal); font-weight: 600; }
+.iq-console nav a[aria-current] b { color: inherit; }
+.iq-console nav a:focus-visible { outline-color: var(--atlas-teal); }
+.iq-findings { padding: clamp(22px, 3vw, 40px); }
+.iq-findings article[hidden] { display: none; }
+.iq-findings h3 { font-size: clamp(21px, 2vw, 29px); line-height: 1.4; letter-spacing: -.02em; margin: 0 0 14px; }
+.iq-findings code { display: block; font: 500 13px/1.65 var(--mono); padding: 10px 13px; border-radius: 5px; color: var(--iq-teal); background: #e8f4f1; overflow-wrap: anywhere; }
+.iq-findings p { font-size: 15px; line-height: 1.85; margin: 13px 0 0; }
+.iq-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 17px; border-top: 1px solid var(--line); padding-top: 10px; }
+.iq-links a, .iq-foot a, .chapter-tldr a { color: #075f5b; font-weight: 600; font-size: 14px; padding: 6px 0; }
+.iq-links a:hover, .iq-foot a:hover, .chapter-tldr a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.iq-links i { font-style: normal; }
+.iq-foot { color: var(--muted); font-size: 13px; margin-top: 14px; line-height: 1.7; }
+.iq-foot a { font-size: inherit; }
+.chapter-tldr[id], .case-tabs button { scroll-margin-top: 10px; }
+.ws-section .chapter-tldr a { color: #7ce3d3; }
+.chapter-next .iq-return { margin-right: auto; border: 0; color: #075f5b; background: transparent; padding-inline: 0; }
+@media (max-width: 780px) {
+  .iq-console { grid-template-columns: 1fr; }
+  .iq-console nav { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 8px; border-radius: 11px 11px 0 0; }
+  .iq-console nav a { font-size: 13px; min-height: 46px; gap: 8px; padding-inline: 8px; }
+  .iq-findings { padding: 20px; }
+  #investigation > p, .iq-findings p { font-size: 14px; }
+  .iq-links a { font-size: 13px; }
+  #investigation { padding-block: 28px; }
+}
+@media (max-width: 400px) {
+  .iq-console nav a { font-size: 12px; gap: 5px; }
+  .iq-findings { padding: 16px; }
+  .iq-findings code { font-size: 12px; }
+}
+@media print {
+  .iq-findings article[hidden] { display: block; }
+}

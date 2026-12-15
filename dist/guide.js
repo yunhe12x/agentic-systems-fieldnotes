@@ -2,6 +2,8 @@
   'use strict';
   // Chapter anchors in reading order, with the part each belongs to and a short label.
   const chapters = [
+    ['case', 'case', 'Agent runtime · Case study'],
+    ['investigation', 'case', 'Maintenance request'],
     ['overview', 'overview', '00 · At a glance'],
     ['request-lifecycle', 'behaviour', '01 · Agent loop'],
     ['cases', 'behaviour', '02 · Use cases'],

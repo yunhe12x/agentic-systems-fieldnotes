@@ -1,0 +1,132 @@
+/* Bilingual project introduction. The field guide below retains its English layout. */
+#case[lang="zh-CN"] [lang="en"], #case[lang="en"] [lang="zh-CN"] { display: none }
+#case { --rc-ink: #075f5b; --rc-amber: #ffcb84; }
+#case[lang="zh-CN"] { font-family: "PingFang SC", "Microsoft YaHei", sans-serif }
+.rc-bar, .rc-head, .rc-operation, .rc-controls, .rc-actions, .rc-proof a {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.rc-bar { padding: 20px 0 0; font-size: 13px; color: var(--muted) }
+.rc-home { display: flex; align-items: center; gap: 10px; min-height: 44px }
+.rc-home:hover { color: var(--rc-ink); text-decoration: underline; text-underline-offset: 4px }
+.rc-lang { display: flex; gap: 4px }
+.rc-lang button { padding: 8px 12px; line-height: 1.5; border-radius: 5px }
+.rc-lang button[aria-pressed="true"] { background: var(--ink); color: white; font-weight: 600 }
+.rc-lang button:hover:not([aria-pressed="true"]) { background: var(--orange-soft) }
+.rc-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center;
+  gap: clamp(30px, 5vw, 78px); padding: 26px 0 clamp(42px, 5vw, 74px);
+}
+.rc-label { color: var(--rc-ink); font: 600 11px/1.5 var(--mono); letter-spacing: .06em; margin-bottom: 16px }
+#case h1 {
+  font-size: clamp(39px, 4.65vw, 65px); line-height: 1.28; font-weight: 600;
+  letter-spacing: -.045em; margin: 0 0 20px;
+}
+#case[lang="en"] h1 { font-size: clamp(42px, 4.75vw, 68px); font-weight: 500; line-height: 1.1 }
+#case h1 em { color: #00736f; font-style: normal }
+.rc-lede, .rc-role p, .rc-proof p:not(.rc-label) { line-height: 1.8; text-wrap: pretty; margin: 0 }
+.rc-lede { font-size: clamp(16px, 1.25vw, 18px); max-width: 34em }
+.rc-role { margin-top: 25px; padding-top: 19px; border-top: 1px solid var(--line) }
+.rc-role strong { font-size: 15px }
+.rc-role p, .rc-proof p:not(.rc-label) { font-size: 14px; color: var(--muted); margin-top: 6px }
+.rc-actions { justify-content: start; margin-top: 22px; flex-wrap: wrap; gap: 12px 24px }
+.rc-actions a { min-height: 44px; font-size: 14px; gap: 16px }
+.rc-actions a span[lang] { font-size: inherit; line-height: 1.4 }
+.rc-actions .button { border-radius: 5px }
+.rc-lab {
+  --pad: clamp(21px, 2.45vw, 34px); --divider: #314253;
+  background: var(--atlas-night); color: #f3f9ff; border-radius: 13px;
+  box-shadow: 0 30px 45px -35px #15253470;
+}
+.rc-lab button:focus-visible { outline-color: var(--atlas-teal); outline-offset: 3px }
+.rc-head { border-bottom: 1px solid var(--divider); padding: 6px var(--pad) }
+.rc-head h2 { color: #bbcedf; font: 13px/1.5 var(--mono); letter-spacing: 0 }
+.rc-head button { padding: 8px 0 8px 10px; color: var(--atlas-teal); font-size: 13px; white-space: nowrap }
+.rc-head button:hover { text-decoration: underline }
+.rc-inside { padding: 21px var(--pad) 22px }
+.rc-operation { font: 14px/1.4 var(--mono); color: #a2b5c9 }
+.rc-operation b { color: white; font-weight: 500; font-size: clamp(17px, 1.55vw, 22px) }
+.rc-track {
+  display: grid; grid-template-columns: repeat(3, 1fr); list-style: none;
+  margin: 20px 0 21px; padding: 0; position: relative;
+}
+.rc-track::before {
+  content: ""; position: absolute; top: 6px; left: calc(100% / 6); right: calc(100% / 6);
+  height: 1px; background: linear-gradient(to right, var(--atlas-teal) 50%, var(--rc-amber));
+}
+.rc-track li { position: relative; text-align: center; line-height: 1.5; font-size: 12px; color: #b6c6d6 }
+.rc-track li::before {
+  content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 9px;
+  background: var(--atlas-teal); border-radius: 50%; box-shadow: 0 0 0 5px var(--atlas-night);
+}
+.rc-track code { display: block; color: var(--atlas-teal); font: 14px/1.6 var(--mono) }
+.rc-track li:last-child::before { background: var(--rc-amber); box-shadow: 0 0 0 5px #503b27 }
+.rc-track li:last-child code { color: var(--rc-amber) }
+.rc-options { margin: 0 0 14px; padding: 0; border: 0; min-width: 0 }
+.rc-options legend { color: #b6c6d6; font-size: 13px; padding: 0; margin-bottom: 8px }
+.rc-options > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px }
+.rc-options button, .rc-controls button {
+  border-radius: 5px; font-size: 13px; min-height: 44px; line-height: 1.35; padding: 8px 6px;
+}
+.rc-options button { background: #142636; border: 1px solid #546b7c }
+.rc-options button:hover { border-color: var(--atlas-teal) }
+.rc-options button[aria-pressed="true"] {
+  background: #19413f; border-color: var(--atlas-teal); color: #adfff0; font-weight: 600;
+}
+.rc-result { padding: 16px 18px; background: #112030; border-radius: 7px; color: #cbd8e4 }
+.rc-metrics { display: grid; grid-template-columns: 2fr 1fr; font-size: 12px; color: #b6c6d6 }
+.rc-metrics code { display: block; color: white; font: 20px/1.55 var(--mono) }
+#rc-state { color: var(--atlas-teal) }
+.rc-lab[data-status="Unknown"] #rc-state { color: var(--rc-amber) }
+#rc-reason { font-size: 14px; line-height: 1.7; min-height: 3.4em; margin: 7px 0 0 }
+#rc-guard:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; color: #b6c6d6; font-size: 13px }
+#rc-condition { color: #fff; font: inherit; min-height: 40px; max-width: 100%; padding: 6px 12px; background: #142636; border-radius: 5px; border: 1px solid #546b7c }
+.rc-controls { margin-top: 15px; font-size: 12px; color: #a7b9c9 }
+.rc-controls button { padding-inline: 18px; font-weight: 600; color: var(--atlas-night); background: var(--atlas-teal) }
+.rc-controls button:disabled { color: #a7b9c9; background: var(--divider); cursor: default }
+.rc-controls button:hover:enabled { background: #97f9e9 }
+.rc-proof { border-top: 1px solid var(--line); padding: 42px 0 58px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6vw }
+.rc-proof h2 { font-size: clamp(23px, 2.35vw, 31px); line-height: 1.32; letter-spacing: -.025em }
+.rc-proof p:not(.rc-label) { margin: 12px 0 19px }
+.rc-proof a { min-height: 47px; border-top: 1px solid var(--line); font-size: 14px; color: var(--rc-ink); padding: 10px 0 }
+.rc-proof a:hover { text-decoration: underline; text-underline-offset: 4px }
+.rc-proof i { font-style: normal }
+.ov-schematic { margin: 0 0 22px; border: 1px solid var(--line); border-radius: 8px; padding: 0 20px }
+.ov-schematic summary { padding: 16px 0; color: var(--rc-ink, #075f5b); font-size: 15px; cursor: pointer }
+.ov-schematic .atlas-hero { padding: 16px 0 26px }
+.ov-schematic .atlas-hero h3 { margin: 18px 0 }
+@media (min-width: 801px) and (max-width: 970px) {
+  .desktop-nav { gap: 12px }
+  .desktop-nav a { white-space: nowrap }
+  .site-header .wordmark { font-size: 10px; gap: 6px }
+}
+@media (max-width: 880px) {
+  .rc-top, .rc-proof { grid-template-columns: minmax(0, 1fr); gap: 28px }
+  .rc-intro { max-width: 40em }
+  .rc-top { padding-top: 22px }
+  .rc-proof { padding: 32px 0 40px }
+  .rc-lab { max-width: 640px; width: 100% }
+  .rc-lang button, .rc-head button { min-height: 44px }
+}
+@media (max-width: 520px) {
+  .rc-bar { padding-top: 8px; gap: 8px }
+  .rc-lang button { padding-inline: 8px }
+  #case h1 { font-size: clamp(30px, 8.8vw, 42px) }
+  #case[lang="en"] h1 { font-size: clamp(33px, 9.5vw, 44px) }
+  .rc-label { font-size: 10px; letter-spacing: .025em }
+  .rc-role { margin-top: 18px; padding-top: 16px }
+  .rc-role strong { font-size: 14px }
+  .rc-actions { gap: 8px 15px; margin-top: 15px }
+  .rc-actions a { font-size: 13px; gap: 8px }
+  .rc-actions .button { padding: 10px 14px }
+  .rc-lab { --pad: 15px }
+  .rc-head h2 { font-size: 12px }
+  .rc-inside { padding-block: 17px }
+  .rc-track code { font-size: 13px }
+  .rc-options > div { gap: 5px }
+  .rc-options button { font-size: 12px; padding: 6px 3px }
+  .rc-result { padding: 14px }
+  .rc-metrics code { font-size: 18px }
+  .rc-controls { gap: 10px }
+  .rc-controls button { padding-inline: 12px }
+  .ov-schematic { padding-inline: 12px }
+}

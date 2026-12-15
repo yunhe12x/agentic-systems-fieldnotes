@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1420">
-  <meta name="description" content="A code-grounded, interactive field guide to an adaptive enterprise Agent: a 70-second video tour, a clickable system map, the Agent loop, six concrete cases, storage, access, protocol and design choices.">
-  <meta property="og:title" content="Systems Fieldnotes — Enterprise AI, engineered to operate.">
-  <meta property="og:description" content="Follow the actual Agent loop and distinguish implemented workspace, tool, and access contracts from production scaling and hardware-compatibility extensions.">
+  <meta name="description" content="Enterprise Agent systems by Hantao Zhou. Explore a lost acknowledgement in a Rust reference kernel and inspect the LangGraph application through nine interactive chapters.">
+  <meta property="og:title" content="Agent Runtime · 工单超时与恢复 | Hantao Zhou">
+  <meta property="og:description" content="从一次检修请求追到文件导出、工具返回与工单回执。核对 LangGraph 应用的实现范围和独立 Rust 测试。">
   <meta property="og:type" content="website">
-  <title>Systems Fieldnotes — Enterprise Agentic Engineering</title>
+  <title>Agent Runtime · 企业智能体工程案例 | Systems Fieldnotes</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./runtime.css">
@@ -36,50 +36,226 @@
   <script src="./overview.js" defer></script>
   <link rel="stylesheet" href="./guide.css">
   <script src="./guide.js" defer></script>
+  <link rel="stylesheet" href="./case.css">
+  <script src="./case.js" defer></script>
+  <link rel="stylesheet" href="./investigation.css">
+  <script src="./investigation.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="wordmark" href="#" aria-label="Systems Fieldnotes home"><span class="brand-symbol" aria-hidden="true">↗</span><span>SYSTEMS<span class="wordmark-light"> / FIELDNOTES</span></span></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="#overview" data-part="overview">Overview</a><a href="#part-behaviour" data-part="behaviour"><b>I</b> How it behaves</a><a href="#part-built" data-part="built"><b>II</b> How it’s built</a><a href="#part-choices" data-part="choices"><b>III</b> Design choices</a><a href="#engineering-reference" data-part="reference">Reference</a></nav>
-    <a class="header-link" href="https://github.com/haokun12x/agentic-systems-fieldnotes" target="_blank" rel="noreferrer">Source &amp; notes <span aria-hidden="true">↗</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#case" data-part="case">Case study</a><a href="#overview" data-part="overview">Overview</a><a href="#part-behaviour" data-part="behaviour"><b>I</b> How it behaves</a><a href="#part-built" data-part="built"><b>II</b> How it’s built</a><a href="#part-choices" data-part="choices"><b>III</b> Design choices</a><a href="#engineering-reference" data-part="reference">Reference</a></nav>
+    <a class="header-link" href="https://github.com/yunhe12x/agentic-systems-fieldnotes" target="_blank" rel="noreferrer">Source &amp; notes <span aria-hidden="true">↗</span></a>
     <span class="read-progress" aria-hidden="true"><i id="read-progress"></i></span>
     <button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button>
   </header>
-  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="#overview"><span>00</span>The system at a glance</a><p>I · How it behaves</p><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six real use cases</a><p>II · How it’s built</p><a href="#workspaces"><span>03</span>Files &amp; storage</a><a href="#access-routing"><span>04</span>Access &amp; routing</a><a href="#protocol"><span>05</span>What crosses the wire</a><p>III · Design choices</p><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a><p>Optional</p><a href="#engineering-reference"><span>+</span>Reference labs &amp; Rust kernel</a></nav>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="#case"><span>↳</span>Agent runtime case study</a><a href="#investigation"><span>↳</span>Maintenance request</a><a href="#overview"><span>00</span>The system at a glance</a><p>I · How it behaves</p><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six request traces</a><p>II · How it’s built</p><a href="#workspaces"><span>03</span>Files &amp; storage</a><a href="#access-routing"><span>04</span>Access &amp; routing</a><a href="#protocol"><span>05</span>What crosses the wire</a><p>III · Design choices</p><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a><p>Optional</p><a href="#engineering-reference"><span>+</span>Reference labs &amp; Rust kernel</a></nav>
 
   <div class="chapter-index" id="chapter-index">
     <button id="chapter-index-toggle" type="button" aria-expanded="false" aria-controls="chapter-index-list"><span id="chapter-index-current">Contents</span><b aria-hidden="true">☰</b></button>
-    <nav id="chapter-index-list" aria-label="Chapters" hidden><a href="#overview"><span>00</span>The system at a glance</a><p>I · How it behaves</p><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six real use cases</a><p>II · How it’s built</p><a href="#workspaces"><span>03</span>Files &amp; storage</a><a href="#access-routing"><span>04</span>Access &amp; routing</a><a href="#protocol"><span>05</span>What crosses the wire</a><p>III · Design choices</p><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a><p>Optional</p><a href="#engineering-reference"><span>+</span>Reference labs</a><a href="#main"><span>↑</span>Back to top</a></nav>
+    <nav id="chapter-index-list" aria-label="Chapters" hidden><a href="#case"><span>↳</span>Agent runtime case study</a><a href="#investigation"><span>↳</span>Maintenance request</a><a href="#overview"><span>00</span>The system at a glance</a><p>I · How it behaves</p><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six request traces</a><p>II · How it’s built</p><a href="#workspaces"><span>03</span>Files &amp; storage</a><a href="#access-routing"><span>04</span>Access &amp; routing</a><a href="#protocol"><span>05</span>What crosses the wire</a><p>III · Design choices</p><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a><p>Optional</p><a href="#engineering-reference"><span>+</span>Reference labs</a><a href="#main"><span>↑</span>Back to top</a></nav>
   </div>
 
   <main id="main">
-    <section class="hero shell atlas-hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="status-dot"></span> CODE-GROUNDED / ENTERPRISE AGENTIC SYSTEMS</div>
-        <h1 id="hero-title">Understand.<br>Act. Observe.<br><em>Adapt.</em></h1>
-        <p class="hero-description">An interactive field guide to how an enterprise AI Agent really works. A question passes an access check, the model chooses tools, reads what comes back and changes course when needed — inside clear boundaries for data, files and authority. Grounded in an inspected application; every example is synthetic.</p>
-        <div class="hero-actions"><a class="button button-dark" href="#overview" data-play-tour><span aria-hidden="true">▶</span> Watch the 70-second tour</a><a class="text-link" href="#request-lifecycle">Jump to the Agent loop <span aria-hidden="true">→</span></a></div>
-        <div class="hero-context"><span class="tiny-square" aria-hidden="true"></span> LangGraph application + Rust runtime route · synthetic examples.<br><span class="context-indent">Current behavior and production extensions are marked separately.</span></div>
+    <!-- INTERACTIVE_ATLAS_START -->
+<section id="case" class="shell" aria-labelledby="hero-title" lang="zh-CN">
+  <div class="rc-bar">
+    <a class="rc-home" href="https://yunhe12x.github.io/haokun12x.github.io/#agent-runtime">
+      <span aria-hidden="true">←</span> <span lang="zh-CN">周涵韬 · 作品集</span><span lang="en">Hantao Zhou · Portfolio</span>
+    </a>
+    <div class="rc-lang" role="group" aria-label="案例语言 / Case language" hidden>
+      <button type="button" data-lang="zh-CN" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <div class="rc-top">
+    <div class="rc-intro">
+      <p class="rc-label">04 &nbsp; / &nbsp; AGENT RUNTIME</p>
+      <h1 id="hero-title"><span lang="zh-CN">工单提交超时，<br><em>还能再发一次吗？</em></span><span lang="en">A tool timed out.<br><em>Can we retry?</em></span></h1>
+      <p class="rc-lede" lang="zh-CN">超时只说明没收到回执。先核对原操作编号。服务方能证明之前没有执行、申请内容未变、当前权限仍有效，才能再次发送。</p>
+      <p class="rc-lede" lang="en">A lost reply leaves the outcome open. Look up the work order by its original operation ID. Require proof of non-execution, unchanged intent and current authority before another attempt.</p>
+      <div class="rc-role">
+        <strong lang="zh-CN">企业办公与运维智能体平台 · 项目总架构师</strong>
+        <strong lang="en">Lead architect · Enterprise office and operations agents</strong>
+        <p lang="zh-CN">我负责平台架构，在 LangGraph 上设计工作流，按部门和会话隔离工具、文件与知识库。为研究外部写操作的恢复边界，我另写了一个 Rust 参考内核。这里用合成工单演示它的行为。</p>
+        <p lang="en">I designed the LangGraph workflows and scoped tools, files and knowledge by department and conversation. I built a separate Rust reference kernel to test how external writes recover. This example uses a synthetic work order.</p>
       </div>
-      <div class="atlas-cutaway atlas-adaptive" role="img" aria-label="An adaptive Agent receives the user request, scoped resources, tools and conversation state. It may answer, plan, delegate or use a tool. Tool observations return to the model to revise the next action. The sequence is chosen at runtime.">
-        <div class="atlas-console-head"><span><i></i> AGENT / DECISION LOOP</span><span>CODE-GROUNDED</span></div>
-        <div class="adaptive-inputs"><div><span>REQUEST</span><strong>What the user needs</strong></div><div><span>DEPARTMENT</span><strong>Scoped backend &amp; knowledge</strong></div><div><span>RESOURCES</span><strong>Conversation + files</strong></div><div><span>CAPABILITIES</span><strong>Registered tools + subagents</strong></div></div>
-        <div class="adaptive-join" aria-hidden="true">↓ &nbsp; CONTEXT + INSTRUCTIONS &nbsp; ↓</div>
-        <div class="adaptive-model"><span>MODEL DECIDES THE NEXT ACTION</span><strong>Enough evidence to answer?</strong><small>Choose a tool · revise a plan · delegate · respond</small></div>
-        <div class="adaptive-loop"><div><span>ACT</span><strong>Call a tool</strong><small>Typed arguments, real resources</small></div><span class="adaptive-loop-arrow" aria-hidden="true">→</span><div><span>OBSERVE</span><strong>Inspect the result</strong><small>Evidence, error, or missing data</small></div></div>
-        <div class="adaptive-feedback"><span aria-hidden="true">↖</span> Return the observation to the model.<br>Refine, retry where appropriate, or explain the limit.</div>
-        <div class="adaptive-output"><span>WHEN THE MODEL RETURNS NO TOOL CALL</span><strong>Answer + citations + state files</strong><small>UI rendering and file export remain separate application services.</small></div>
-        <div class="atlas-console-foot"><span>OPTIONAL PLANNING · ADAPTIVE TOOL USE</span><span>ONE LOOP, DIFFERENT PATHS</span></div>
+      <div class="rc-actions">
+        <a href="#case-proof" class="button button-dark"><span lang="zh-CN">查看验证依据</span><span lang="en">Inspect the tests</span> <span aria-hidden="true">↓</span></a>
+        <a href="#investigation" class="text-link"><span lang="zh-CN">排查一次检修请求</span><span lang="en">Trace a maintenance request</span> <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <section class="rc-lab" aria-labelledby="rc-lab-name">
+      <header class="rc-head">
+        <h2 id="rc-lab-name"><span lang="zh-CN">Rust 参考内核 · 行为推演</span><span lang="en">Rust reference · Simulation</span></h2>
+        <button id="rc-reset" type="button" hidden><span aria-hidden="true">↺</span> <span lang="zh-CN">重置</span><span lang="en">Reset</span></button>
+      </header>
+      <div class="rc-inside">
+        <div class="rc-operation"><b>workorder:draft</b><span>op:1</span></div>
+        <ol class="rc-track">
+          <li><code>Prepared</code><span lang="zh-CN">登记意图</span><span lang="en">Intent saved</span></li>
+          <li><code>Sent</code><span lang="zh-CN">发送请求</span><span lang="en">Request sent</span></li>
+          <li><code>Unknown</code><span lang="zh-CN">回执超时</span><span lang="en">Reply lost</span></li>
+        </ol>
+        <fieldset class="rc-options" hidden>
+          <legend><span lang="zh-CN">对比首次超时后的三种核对结果</span><span lang="en">Compare outcomes after the first timeout</span></legend>
+          <div>
+            <button type="button" data-answer="Confirmed" aria-pressed="false"><span lang="zh-CN">查到回执</span><span lang="en">Receipt found</span></button>
+            <button type="button" data-answer="DefinitelyAbsent" aria-pressed="false"><span lang="zh-CN">确认未执行</span><span lang="en">No effect proven</span></button>
+            <button type="button" data-answer="Indeterminate" aria-pressed="false"><span lang="zh-CN">暂时查不到</span><span lang="en">Inconclusive</span></button>
+          </div>
+        </fieldset>
+        <div class="rc-result" role="status" aria-atomic="true">
+          <div class="rc-metrics">
+            <div><span lang="zh-CN">当前状态</span><span lang="en">Ledger state</span><code id="rc-state">Unknown</code></div>
+            <div><span lang="zh-CN">发送次数</span><span lang="en">Sends</span><code id="rc-count">1</code></div>
+          </div>
+          <p id="rc-reason"><span lang="zh-CN">工单可能已经创建。保留原操作编号，等待服务方核对。重复发送可能生成两张工单。</span><span lang="en">The work order may already exist. Keep the operation ID and reconcile it with the provider. A second send could create a duplicate.</span></p>
+        </div>
+        <label id="rc-guard" hidden>
+          <span lang="zh-CN">再次发送前</span><span lang="en">Before another attempt</span>
+          <select id="rc-condition" aria-label="再次发送前的条件 / Retry precondition">
+            <option value="same">内容与权限未变</option>
+            <option value="changed">原编号，但改了内容</option>
+            <option value="revoked">收回了操作权限</option>
+          </select>
+        </label>
+        <div class="rc-controls" hidden>
+          <button id="rc-retry" type="button"><span lang="zh-CN">尝试重发</span><span lang="en">Try resending</span><span aria-hidden="true"> →</span></button>
+          <span lang="zh-CN">仅在浏览器中模拟</span><span lang="en">Local simulation only</span>
+        </div>
       </div>
     </section>
-    <div class="atlas-inventory shell"><div><strong>02</strong><span>application profiles<small>office &amp; operations</small></span></div><div><strong>10</strong><span>department backends<small>configured process boundaries</small></span></div><div><strong>03</strong><span>storage behaviors<small>state · workspace · knowledge</small></span></div><div><strong>04</strong><span>model provider options<small>configuration, not task routing</small></span></div></div>
-    <div class="atlas-reading-key shell"><span class="atlas-key-current">IMPLEMENTED</span><p>Observed contracts in the checked application and its installed runtime.</p><span class="atlas-key-target">EXTENSION</span><p>Proposed integration or production infrastructure, not a shipped capability.</p></div>
+  </div>
 
-    <!-- INTERACTIVE_ATLAS_START -->
+  <div id="case-proof" class="rc-proof">
+    <div>
+      <p class="rc-label">01 / RUST &nbsp; · &nbsp; REFERENCE KERNEL</p>
+      <h2><span lang="zh-CN">怎样验证重试规则？</span><span lang="en">How do we test retries?</span></h2>
+      <p lang="zh-CN">13 项行为测试中，下面两项直接检查发送次数。内核使用内存账本。跨进程恢复还需要持久化存储和能核对业务结果的外部服务。</p>
+      <p lang="en">Two of the 13 tests check send counts directly. The kernel uses an in-memory ledger. Crash recovery also needs durable records and a provider that can verify the outcome.</p>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L407-L418">
+        <span lang="zh-CN">结果不明时拦截重发，核实成功后仍只发送一次</span><span lang="en">Block unknown retries and confirm a single send</span><i>↗</i>
+      </a>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L455-L461">
+        <span lang="zh-CN">确认未执行后，允许第二次发送</span><span lang="en">Allow a second send after proof of non-execution</span><i>↗</i>
+      </a>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L232-L271"><span lang="zh-CN">读 EffectLedger 的权限复核、内容冲突和核对分支</span><span lang="en">Inspect capability checks, conflicts and reconciliation</span><i>↗</i></a>
+      <a href="./assets/runtime-kernel.zip" download><span lang="zh-CN">下载 Rust 源码、测试和运行说明</span><span lang="en">Rust source, tests and README</span><i>↓</i></a>
+    </div>
+    <div>
+      <p class="rc-label">02 / LANGGRAPH &nbsp; · &nbsp; FIELD GUIDE</p>
+      <h2><span lang="zh-CN">实际交付了哪些能力？</span><span lang="en">What did we deliver?</span></h2>
+      <p lang="zh-CN">办公和运维两个入口覆盖 10 个部门。沿一条请求看平台怎样确定所属部门、限定能读取的资料，再把工具结果流式返回给用户。</p>
+      <p lang="en">The office and operations applications cover ten departments. Follow a request from department routing and file access through to the streamed response.</p>
+      <a href="#investigation"><span lang="zh-CN">检修报告没收到，哪一步需要补做？</span><span lang="en">No maintenance report arrived. What can we repeat?</span><i>↓</i></a>
+      <a href="#overview"><span lang="zh-CN">00　系统全景与 71 秒导览</span><span lang="en">00　System map and 71-second tour</span><i>↓</i></a>
+      <a href="#workspaces"><span lang="zh-CN">03　会话状态、上传文件与只读知识库</span><span lang="en">03　State, uploads and read-only knowledge</span><i>↓</i></a>
+      <a href="#access-routing"><span lang="zh-CN">04　部门路由与工具权限</span><span lang="en">04　Department routing and access</span><i>↓</i></a>
+      <a href="#backend-routes"><span lang="zh-CN">06　对比 LangGraph 与 Rust 的执行机制</span><span lang="en">06　Compare the LangGraph and Rust routes</span><i>↓</i></a>
+    </div>
+  </div>
+</section>
+
+<section id="investigation" class="shell" lang="zh-CN" aria-labelledby="investigation-heading">
+  <div class="iq-heading">
+    <div>
+      <p class="iq-label">LANGGRAPH　/　<span lang="zh-CN">企业应用排查</span><span lang="en">APPLICATION WALKTHROUGH</span></p>
+      <h2 id="investigation-heading"><span lang="zh-CN">检修报告没收到，该补哪一步？</span><span lang="en">The maintenance report never arrived. What should run again?</span></h2>
+    </div>
+    <div role="group" class="rc-lang" aria-label="案例语言 / Case language" hidden>
+      <button type="button" data-lang="zh-CN" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <p lang="zh-CN">一位运维同事想把上传的检修单和已有记录整理成 PDF，发现问题后还想订正台账。我把这条合成请求拆成六个可以单独检查的问题。前五项来自应用实现，最后一项单独推演增加工单写入后的风险。</p><p lang="en">An operator needs a PDF combining an uploaded maintenance form with existing records, then asks for a correction. This synthetic request connects five application checks to a separate Rust experiment for a possible future write.</p>
+  <div class="iq-console">
+    <nav aria-label="选择排查环节 / Pick a symptom">
+      <a href="#diagnose-scope"><span class="iq-marker" aria-hidden="true" id="diagnose-scope"></span><b>01</b><span lang="zh-CN">谁的会话</span><span lang="en">Which thread?</span></a>
+      <a href="#diagnose-input"><span class="iq-marker" aria-hidden="true" id="diagnose-input"></span><b>02</b><span lang="zh-CN">资料是否完整</span><span lang="en">Source coverage</span></a>
+      <a href="#diagnose-query"><span class="iq-marker" aria-hidden="true" id="diagnose-query"></span><b>03</b><span lang="zh-CN">工具是否成功</span><span lang="en">Tool outcome</span></a>
+      <a href="#diagnose-export"><span class="iq-marker" aria-hidden="true" id="diagnose-export"></span><b>04</b><span lang="zh-CN">交付到哪一步</span><span lang="en">Report delivery</span></a>
+      <a href="#diagnose-write"><span class="iq-marker" aria-hidden="true" id="diagnose-write"></span><b>05</b><span lang="zh-CN">是否允许写入</span><span lang="en">Write authority</span></a>
+      <a href="#diagnose-receipt"><span class="iq-marker" aria-hidden="true" id="diagnose-receipt"></span><b>06</b><span lang="zh-CN">回执是否可靠</span><span lang="en">Lost receipt</span></a>
+    </nav>
+    <div class="iq-findings" aria-live="polite">
+      <article data-finding="scope">
+        <h3><span lang="zh-CN">我用另一台电脑打开原会话，为什么找不到？</span><span lang="en">Why did the same conversation disappear on another computer?</span></h3>
+        <code>Thread lookup → 404 · run not forwarded</code>
+        <p lang="zh-CN">部门入口校验通过，只能说明允许进入该部门。原会话还绑定了创建它的浏览器身份。换了浏览器和会话真的不存在，都可能得到相同的 404。</p><p lang="en">The department check can pass while the thread still belongs to another browser. A missing thread and an unowned thread both return 404.</p>
+        <p lang="zh-CN">在已授权的原会话对照。若请求在代理处停止，模型根本没有拿到任务。此时重跑检索或修改提示词都没有意义。</p><p lang="en">Compare with the original authorized thread. If the proxy stops the request, there is no model run or search to retry.</p>
+        <div class="iq-links">
+          <a href="#probe-owner"><span lang="zh-CN">复现归属检查</span><span lang="en">Check thread ownership</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-deployment"><span lang="zh-CN">检查部署变更</span><span lang="en">Inspect a deployment change</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+      <article data-finding="input">
+        <h3><span lang="zh-CN">检修单上传成功，报告里怎么漏了一张表？</span><span lang="en">Why is a table missing after a successful upload?</span></h3>
+        <code>Word upload → indexed sidecar → bounded block read</code>
+        <p lang="zh-CN">上传保存的是原始文件，搜索命中的是索引，模型读到的可能只是有限的段落。核对关联的原件和提取文本，再看读取结果是否标记截断。</p><p lang="en">The upload preserves the original. Search can find its index entry while a bounded reader returns only some blocks. Compare the sidecar with the original and check for truncation.</p>
+        <p lang="zh-CN">缩小读取范围核对缺失表格。若来源只有口述记录，先分清输入框听写和会议转录。材料确实不足时，在报告里保留缺口。</p><p lang="en">Read just the missing blocks. For spoken evidence, distinguish dictation from uploaded meeting audio. Leave unresolved gaps visible in the report.</p>
+        <div class="iq-links">
+          <a href="#trace-word-alternate"><span lang="zh-CN">定位表格截断</span><span lang="en">Find the truncated block</span> <i aria-hidden="true">↗</i></a>
+          <a href="#trace-voice-alternate"><span lang="zh-CN">追到会议转录</span><span lang="en">Trace the recording</span> <i aria-hidden="true">↗</i></a>
+          <a href="#trace-news-normal"><span lang="zh-CN">检查来源日期</span><span lang="en">Check source dates</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+      <article data-finding="query">
+        <h3><span lang="zh-CN">工具显示已完成，可以写“没有检修记录”吗？</span><span lang="en">Does a completed tool call prove there are no maintenance records?</span></h3>
+        <code>ToolMessage → status = error · candidates = []</code>
+        <p lang="zh-CN">界面已经收到了返回消息。用 tool_call_id 找到对应调用，检查结果里的状态。索引查询出错和成功查到零条记录，都可能带着空列表。</p><p lang="en">The UI received a message. Match its tool_call_id and inspect the result status. An index failure and a successful query with zero matches can both return an empty list.</p>
+        <p lang="zh-CN">先确认能查询这种记录，再核对过滤条件和调用结果。业务接口发生已识别的凭证过期时，连接器只重试一次。只有查询成功且范围明确，才能报告该范围内没有记录。</p><p lang="en">Verify the catalog match, filters and final status. The connector repeats the query once on recognized credential expiry. Only a successful, scoped query can support a zero-result claim.</p>
+        <div class="iq-links">
+          <a href="#probe-message"><span lang="zh-CN">检查错误消息</span><span lang="en">Inspect the error packet</span> <i aria-hidden="true">↗</i></a>
+          <a href="#trace-api-alternate"><span lang="zh-CN">看接口重试</span><span lang="en">Trace one connector retry</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-evidence"><span lang="zh-CN">换检索条件</span><span lang="en">Revise a search</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+      <article data-finding="export">
+        <h3><span lang="zh-CN">文件面板里已有报告，下载 PDF 为什么失败？</span><span lang="en">Why did the PDF fail when the report is already visible?</span></h3>
+        <code>/final_report.md → UI export → conversion failed</code>
+        <p lang="zh-CN">文件面板展示会话里的 Markdown。导出则由用户触发，浏览器把所选内容交给转换服务。标题相同并不能证明导出的就是审核过的那一版。</p><p lang="en">The panel displays Markdown in conversation state. Export sends the selected content from the browser to a converter. Matching filenames alone cannot establish which revision was exported.</p>
+        <p lang="zh-CN">确认已审核的内容仍在，核对转换错误后仅重试导出。验收时打开下载文件核对关键表格。若草稿也丢了，先查检查点和原始文件各自的保留状态。</p><p lang="en">Confirm the reviewed content, isolate the conversion failure and repeat only the export. Open the file and verify the table. If the draft vanished, inspect checkpoint and upload retention separately.</p>
+        <div class="iq-links">
+          <a href="#trace-report-alternate"><span lang="zh-CN">打开导出失败轨迹</span><span lang="en">Open a failed export</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-storage"><span lang="zh-CN">追踪状态与磁盘</span><span lang="en">Follow the storage paths</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+      <article data-finding="write">
+        <h3><span lang="zh-CN">报告已改，业务台账也改了吗？</span><span lang="en">Did editing the report update the business record?</span></h3>
+        <code>Dataset aggregate → read result · no mutation tool</code>
+        <p lang="zh-CN">当前工具可以查元数据、读取记录和做聚合。修改会话里的报告只改变草稿。模型可以提出订正建议，无法通过已有工具更新业务台账。</p><p lang="en">The current registry exposes metadata, reads and aggregates. Editing the thread report changes a draft. The model can propose a correction, but the registry offers no business update.</p>
+        <p lang="zh-CN">对照工具注册表和实际调用记录，答复中分开写“建议订正”和“已经改动”。若要新增写入，另行设计授权、审批、操作编号与回执。</p><p lang="en">Match the registry to the calls. Label a proposed correction separately from a confirmed mutation. A future write needs authorization, approval rules, operation identity and a receipt.</p>
+        <div class="iq-links">
+          <a href="#trace-data-alternate"><span lang="zh-CN">核对写入边界</span><span lang="en">Inspect the write boundary</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-approval"><span lang="zh-CN">评审设计方案</span><span lang="en">Review a proposed gate</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-integration"><span lang="zh-CN">谁负责落实</span><span lang="en">Assign responsibility</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+      <article data-finding="receipt">
+        <h3><span lang="zh-CN">如果允许提交工单，超时后该恢复哪一步？</span><span lang="en">If a write is added, what can recover after a timeout?</span></h3>
+        <code>Rust reference · op:1 → Unknown · attempts = 1</code>
+        <p lang="zh-CN">这里切换到独立的 Rust 参考内核。假设外部服务收到请求后连接断开。检查点记住了执行位置，却无法证明工单是否已经创建。</p><p lang="en">Here the separate Rust reference kernel takes over. Suppose the connection drops after dispatch. A checkpoint identifies a continuation, but cannot establish whether the provider created the order.</p>
+        <p lang="zh-CN">拿同一个操作编号核对。查到回执就结束，查不到就保留未知。明确未执行时还要检查内容和当前权限。内存账本只验证状态迁移，跨进程恢复另需持久化和服务方配合。</p><p lang="en">Reconcile the original ID. A receipt closes the case. An inconclusive lookup keeps it open. Proof of non-execution still requires matching intent and current permission. Cross-process recovery requires durable records and provider support.</p>
+        <div class="iq-links">
+          <a href="#case"><span lang="zh-CN">回到发送实验</span><span lang="en">Return to the ledger</span> <i aria-hidden="true">↗</i></a>
+          <a href="#probe-effects"><span lang="zh-CN">对照两个后端</span><span lang="en">Compare backends</span> <i aria-hidden="true">↗</i></a>
+          <a href="#case-proof"><span lang="zh-CN">查看 Rust 测试</span><span lang="en">Inspect Rust tests</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="iq-foot">
+    <span lang="zh-CN">以上观察值为本地示例。实验链接会打开英文手记中对应的故障或对照项。</span><span lang="en">These local examples illustrate observable behavior. Each link opens the relevant case or control in the field guide.</span>
+    <a href="./assets/implementation-notes.md"><span lang="zh-CN">实现核查记录</span><span lang="en">Implementation notes</span> ↗</a>
+  </div>
+</section>
+
 <section id="overview" class="ov-section shell" aria-labelledby="ov-title">
   <div class="ov-kicker"><span>00 / THE SYSTEM AT A GLANCE</span><span>WATCH THE TOUR · THEN FOLLOW ONE REQUEST</span></div>
-  <div class="ov-heading"><h2 id="ov-title">One question.<br><em>Six stops to an answer.</em></h2><p>Before the details: this is the whole system in one picture. A question passes an access check, picks up its department’s scope, runs through the Agent loop, leaves files in the right store, and streams back to the screen. Every later chapter zooms into one of these stops.</p></div>
+  <div class="ov-heading"><h2 id="ov-title">One question.<br><em>Six stops to an answer.</em></h2><p>Use the short travel-policy example to locate the same boundaries as the maintenance request. Watch which component can verify access, what the tool actually found, where a draft lives and what the browser can show.</p></div>
   <div class="ov-intro">
     <figure class="ov-video">
       <video id="ov-video" controls preload="metadata" playsinline poster="./assets/explainer-poster.jpg" aria-describedby="ov-video-caption">
@@ -98,7 +274,7 @@
     </figure>
     <nav class="ov-guide" aria-label="How this guide is organized">
       <span class="ov-overline">HOW TO READ THIS GUIDE</span>
-      <a href="#part-behaviour"><b>I</b><span><strong>How it behaves</strong><small>The Agent loop step by step, then six real requests.</small></span><i>01–02</i></a>
+      <a href="#part-behaviour"><b>I</b><span><strong>How it behaves</strong><small>The Agent loop step by step, then six source-based traces.</small></span><i>01–02</i></a>
       <a href="#part-built"><b>II</b><span><strong>How it’s built</strong><small>Files and storage, access checks, and what crosses the wire.</small></span><i>03–05</i></a>
       <a href="#part-choices"><b>III</b><span><strong>Design choices</strong><small>Backends, Agent strategies, deployment, and where it fits.</small></span><i>06–09</i></a>
       <a href="#engineering-reference"><b>+</b><span><strong>Reference labs</strong><small>Optional deep dives: runtime kernel, failure lab, theory.</small></span><i>opt.</i></a>
@@ -106,6 +282,30 @@
     </nav>
   </div>
 
+  <details class="ov-schematic">
+    <summary>Inspect the Agent decision loop and the application configuration</summary>
+    <div class="hero atlas-hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> CODE-GROUNDED / ENTERPRISE AGENTIC SYSTEMS</div>
+        <h3>The Agent decision loop</h3>
+        <p class="hero-description">The model chooses which tool to call and adapts to the observation it gets back. The runtime enforces the limits on data, files and actions throughout that loop. All examples use synthetic data.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#overview" data-play-tour><span aria-hidden="true">▶</span> Watch the 71-second tour</a><a class="text-link" href="#request-lifecycle">Jump to the Agent loop <span aria-hidden="true">→</span></a></div>
+        <div class="hero-context"><span class="tiny-square" aria-hidden="true"></span> LangGraph application and separate Rust reference kernel.<br><span class="context-indent">Current behavior and production extensions are marked separately.</span></div>
+      </div>
+      <div class="atlas-cutaway atlas-adaptive" role="img" aria-label="An adaptive Agent receives the user request, scoped resources, tools and conversation state. It may answer, plan, delegate or use a tool. Tool observations return to the model to revise the next action. The sequence is chosen at runtime.">
+        <div class="atlas-console-head"><span><i></i> AGENT / DECISION LOOP</span><span>CODE-GROUNDED</span></div>
+        <div class="adaptive-inputs"><div><span>REQUEST</span><strong>What the user needs</strong></div><div><span>DEPARTMENT</span><strong>Scoped backend &amp; knowledge</strong></div><div><span>RESOURCES</span><strong>Conversation + files</strong></div><div><span>CAPABILITIES</span><strong>Registered tools + subagents</strong></div></div>
+        <div class="adaptive-join" aria-hidden="true">↓ &nbsp; CONTEXT + INSTRUCTIONS &nbsp; ↓</div>
+        <div class="adaptive-model"><span>MODEL DECIDES THE NEXT ACTION</span><strong>Enough evidence to answer?</strong><small>Choose a tool · revise a plan · delegate · respond</small></div>
+        <div class="adaptive-loop"><div><span>ACT</span><strong>Call a tool</strong><small>Typed arguments, real resources</small></div><span class="adaptive-loop-arrow" aria-hidden="true">→</span><div><span>OBSERVE</span><strong>Inspect the result</strong><small>Evidence, error, or missing data</small></div></div>
+        <div class="adaptive-feedback"><span aria-hidden="true">↖</span> Return the observation to the model.<br>Refine, retry where appropriate, or explain the limit.</div>
+        <div class="adaptive-output"><span>WHEN THE MODEL RETURNS NO TOOL CALL</span><strong>Answer + citations + state files</strong><small>UI rendering and file export remain separate application services.</small></div>
+        <div class="atlas-console-foot"><span>OPTIONAL PLANNING · ADAPTIVE TOOL USE</span><span>ONE LOOP, DIFFERENT PATHS</span></div>
+      </div>
+    </div>
+    <div class="atlas-inventory"><div><strong>02</strong><span>application profiles<small>office &amp; operations</small></span></div><div><strong>10</strong><span>department backends<small>configured process boundaries</small></span></div><div><strong>03</strong><span>storage behaviors<small>state · workspace · knowledge</small></span></div><div><strong>04</strong><span>model provider options<small>configuration, not task routing</small></span></div></div>
+    <div class="atlas-reading-key"><span class="atlas-key-current">IMPLEMENTED</span><p>Observed contracts in the checked application and its installed runtime.</p><span class="atlas-key-target">EXTENSION</span><p>Proposed integration or production infrastructure, not a shipped capability.</p></div>
+  </details>
   <div id="ov-lab" class="ov-lab">
     <div class="ov-bar"><span class="ov-bar-title"><i aria-hidden="true"></i> SYSTEM MAP / ONE REQUEST, END TO END</span><div class="ov-bar-actions"><button id="ov-play" type="button" aria-pressed="false">▶ Auto-tour</button><button id="ov-prev" type="button" aria-label="Previous stop">←</button><button id="ov-next" type="button" aria-label="Next stop">→</button></div></div>
     <div class="ov-map" aria-label="System map. Select a stop to read what happens there.">
@@ -143,13 +343,13 @@
 </section>
 
 <div id="part-behaviour" class="part-divider">
-  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">I</div><div class="part-copy"><span class="part-label">PART I · HOW IT BEHAVES</span><h2 class="part-title">Follow one request<br><em>through the loop.</em></h2><p>Start with what the Agent does: how the model chooses tools, reads results and adapts. Then watch the same loop handle six concrete requests.</p></div><nav class="part-chapters" aria-label="Part I chapters"><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six real use cases</a></nav></div>
+  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">I</div><div class="part-copy"><span class="part-label">PART I · HOW IT BEHAVES</span><h2 class="part-title">What did the tool<br><em>actually return?</em></h2><p>Follow a weak search result back to the model. Then compare the evidence behind a report, an uploaded document, spoken input or a business query.</p></div><nav class="part-chapters" aria-label="Part I chapters"><a href="#request-lifecycle"><span>01</span>The Agent loop</a><a href="#cases"><span>02</span>Six request traces</a></nav></div>
 </div>
 
 <section id="request-lifecycle" class="journey-section shell" aria-labelledby="journey-title">
   <div class="journey-section-label"><span>01 / INSIDE THE AGENT LOOP</span><span>CONTEXT → ACTION → OBSERVATION → NEXT DECISION</span></div>
-  <div class="journey-heading"><h2 id="journey-title">The next step<br><em>depends on what comes back.</em></h2><p>An Agent is a model inside an execution loop. The request, conversation, available tools, and scoped resources shape its next action. New evidence can change that action—and the plan. The loop is a backend-independent requirement; this exhibit follows the inspected LangGraph route.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>The model does not follow a fixed script. It picks a tool, reads what comes back, and decides again — until it can answer or has to admit a gap. Press <b>Play loop</b> and switch scenarios to see different paths through the same loop.</p>
+  <div class="journey-heading"><h2 id="journey-title">When does a weak result<br><em>justify another search?</em></h2><p>The operator needs a source for a maintenance report. Compare that decision with a travel-policy lookup, where a matching title can still omit the approval rule. Follow the observation that changes the next call.</p></div>
+    <p class="chapter-tldr" id="probe-evidence"><span>WEAK EVIDENCE</span>Run <b>Weak result → refined query</b>. Check that the second query changes and that the answer uses a document passage. A connection retry could only repeat the same request. <a href="#diagnose-input">Inspect missing evidence ↩</a></p>
   <div id="journey-lab" class="journey-console">
     <div class="journey-request"><div><span class="journey-eyebrow">IMPLEMENTED CONTRACTS / ILLUSTRATIVE EXECUTION</span><p id="journey-request-text">“What does the travel policy say about approval?”</p></div><span class="journey-request-badge">Model + tools + state<br><strong>One loop. Different trajectories.</strong></span></div>
     <div class="journey-context-controls"><label for="journey-group">Resource context<select id="journey-group"><option value="office">Office department</option><option value="operations">Operations department</option></select></label><label for="journey-provider">Model connection<select id="journey-provider"><option value="selfhost">Self-hosted DeepSeek</option><option value="deepseek">DeepSeek API</option><option value="llama">Llama-compatible</option><option value="qwen">Qwen-compatible</option></select></label><div class="journey-context-note"><span id="journey-context-label">Office resources · existing thread</span><p>Department selection scopes the backend and storage. The Agent construction and tool registry are shared. Model choices configure a <code>ChatOpenAI</code> connection.</p></div></div>
@@ -189,12 +389,12 @@
   <div class="journey-bottom-note"><p><strong>The harness supplies capabilities; the model chooses among them.</strong> LangGraph is the supported backend used by the inspected application. A <a href="#backend-routes">custom Rust runtime</a> can provide the same Agent contracts. The inspected construction combines <code>create_deep_agent</code>, registered tools, three storage routes, a general-purpose library subagent, and a custom transcription role. Planning is optional. The parent is instructed to perform ASR first and delegate transcript post-processing only when needed. Purpose summaries here describe visible decisions, not private model reasoning.</p><p class="journey-references">Framework references: <a href="https://github.com/langchain-ai/deepagents/blob/deepagents%3D%3D0.2.8/libs/deepagents/deepagents/graph.py" target="_blank" rel="noreferrer">Deep Agents 0.2.8 construction ↗</a><a href="https://docs.langchain.com/oss/python/langchain/agents" target="_blank" rel="noreferrer">LangChain Agent loop ↗</a><a href="https://github.com/langchain-ai/deepagents/blob/deepagents%3D%3D0.2.8/libs/deepagents/deepagents/middleware/subagents.py" target="_blank" rel="noreferrer">Task delegation contract ↗</a></p></div>
   <noscript><p class="journey-nojs">The Agent receives a query in its department and conversation context, chooses tools when necessary, observes results, and chooses again. Complex work may use todos or a subagent; simple questions skip them. Search refinement and structured error recovery re-enter the model loop. A final answer, output file, or explicit evidence gap ends this illustrative execution.</p></noscript>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 01</span><a href="#cases">Next: <strong>02 · Six real use cases</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 01</span><a href="#cases">Next　<strong>02 · Six request traces</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="cases" class="case-section shell" aria-labelledby="case-title">
       <div class="case-section-label"><span>02 / SIX REQUESTS, INSIDE THE CODE</span><span>CHOOSE → CALL → OBSERVE → CHOOSE AGAIN</span></div>
-      <div class="case-heading"><h2 id="case-title">What does an agent<br><em>actually do next?</em></h2><p>Open a concrete request. Change what a tool returns, then inspect the next observable action: another lookup, a narrower query, a file, an export, or an honest stop.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Six everyday jobs — a news brief, a PDF report, a Word upload, voice input, a data question and a business API call. Pick one, step through it, and flip the tool result to see how the next action changes.</p>
+      <div class="case-heading"><h2 id="case-title">Which result can the<br><em>operator actually use?</em></h2><p>A transcript, a table, a record count and an exported file answer different parts of the request. Follow the tool arguments and the result that permits a claim. All six examples can be inspected independently.</p></div>
+    <p class="chapter-tldr" id="probe-cases"><span>EXPORT FAILURE</span>Choose <b>Report → PDF</b>, then make the converter unavailable. Identify the last surviving artifact before deciding whether to run the model again. <a href="#diagnose-export">Compare delivery failures ↩</a></p>
       <p class="case-provenance"><span>SOURCE-BASED RECONSTRUCTIONS</span> These are explorable examples assembled from implemented tools and UI routes, not captured production runs. Inputs, paths, and payload fragments are anonymized examples. Model-selected next calls can vary.</p>
       <div class="case-tabs" role="tablist" aria-label="Choose a concrete agent use case">
         <button id="case-tab-news" role="tab" aria-selected="true" aria-controls="case-panel" data-case="news"><span>01</span><strong>Internal news brief</strong><small>Source freshness matters</small></button>
@@ -209,25 +409,35 @@
         <div class="case-context"><p id="case-context-text">The available agent can search uploaded and curated documents. A continuously refreshed news feed is an integration still to add.</p><label for="case-path">Explore an observation<select id="case-path"><option value="normal">Useful source found</option><option value="alternate">No useful source</option></select></label></div>
         <div class="case-loop" aria-label="Agent loop: model selects a tool, runtime executes it, an observation returns to the model, then it calls again or answers"><span><i>01</i> Model selects</span><b aria-hidden="true">→</b><span><i>02</i> Runtime calls</span><b aria-hidden="true">→</b><span><i>03</i> Tool returns</span><b aria-hidden="true">→</b><span><i>04</i> Model updates</span><div class="case-loop-back"><span>↶ More evidence / different arguments / clarification</span><span>Enough evidence → answer or state file ↗</span></div></div>
         <div class="case-layers" aria-label="Execution and storage layers"><div data-case-layer="ui"><span>UI / USER</span><strong>Input & controls</strong></div><div data-case-layer="model"><span>INFERENCE</span><strong>Model + tools</strong></div><div data-case-layer="state"><span>GRAPH STATE</span><strong>Messages · files · todos</strong></div><div data-case-layer="disk"><span>PHYSICAL DISK</span><strong>Uploads & sidecars</strong></div><div data-case-layer="service"><span>CONNECTORS</span><strong>ASR · data · converter</strong></div><div data-case-layer="output"><span>PRESENTATION</span><strong>Chat · files · download</strong></div></div>
-        <div class="case-workbench"><div class="case-timeline"><div class="case-timeline-label"><span>OBSERVABLE TRACE</span><span id="case-step-count">1 / 5</span></div><div id="case-steps" role="group" aria-label="Select a trace action"></div><div class="case-step-controls"><button id="case-prev" type="button" disabled>← Previous</button><button id="case-next" type="button">Next action →</button></div></div><div class="case-inspector"><div class="case-inspector-head"><span id="case-actor" class="case-kicker">MODEL → TOOL</span><span id="case-action-type">REGISTERED TOOL</span></div><h3 id="case-step-title">Find a relevant source.</h3><p id="case-step-description">The model selects a metadata search before asking to read document contents.</p><pre id="case-call" tabindex="0" aria-label="Illustrative action arguments"><code>knowledge_search({ query: "internal notices", limit: 6 })</code></pre><div class="case-observation"><span>OBSERVATION</span><p id="case-observation-text">Returned candidates carry document paths and metadata. A search match is not a freshness guarantee.</p></div><div class="case-decision"><span id="case-decision-kind">NEXT OBSERVABLE CHOICE</span><p id="case-decision-text">Read a selected source, inspect its date, then decide whether it supports a useful brief.</p></div><div class="case-source"><span>SOURCE ANCHOR</span><code id="case-source">runner.py · knowledge_search / Knowledge Repo Guidance</code></div></div></div>
-        <div class="case-output"><span class="case-kicker">USER-VISIBLE RESULT</span><p id="case-output-text">A dated, source-linked brief, or an explicit statement that the indexed material cannot support a current update.</p></div>
+        <div class="case-workbench"><div class="case-timeline"><div class="case-timeline-label"><span>OBSERVABLE TRACE</span><span id="case-step-count">1 / 5</span></div><div id="case-steps" role="group" aria-label="Select a trace action"></div><div class="case-step-controls"><button id="case-prev" type="button" disabled>← Previous</button><button id="case-next" type="button">Next action →</button></div></div><div class="case-inspector"><div class="case-deep-link">
+          <span class="iq-marker" id="trace-news-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-news-alternate" aria-hidden="true"></span>
+          <span class="iq-marker" id="trace-report-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-report-alternate" aria-hidden="true"></span>
+          <span class="iq-marker" id="trace-word-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-word-alternate" aria-hidden="true"></span>
+          <span class="iq-marker" id="trace-voice-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-voice-alternate" aria-hidden="true"></span><span class="iq-marker" id="trace-voice-failure" aria-hidden="true"></span>
+          <span class="iq-marker" id="trace-data-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-data-alternate" aria-hidden="true"></span><span class="iq-marker" id="trace-data-failure" aria-hidden="true"></span>
+          <span class="iq-marker" id="trace-api-normal" aria-hidden="true"></span><span class="iq-marker" id="trace-api-alternate" aria-hidden="true"></span><span class="iq-marker" id="trace-api-failure" aria-hidden="true"></span>
+          <b id="case-branch-name">Internal news brief</b>
+          <a href="#case-path">Change result ↑</a><a href="#trace-news-normal" id="case-permalink">Link to this branch ↗</a>
+        </div>
+        <div class="case-inspector-head"><span id="case-actor" class="case-kicker">MODEL → TOOL</span><span id="case-action-type">REGISTERED TOOL</span></div><h3 id="case-step-title">Find a relevant source.</h3><p id="case-step-description">The model selects a metadata search before asking to read document contents.</p><pre id="case-call" tabindex="0" aria-label="Illustrative action arguments"><code>knowledge_search({ query: "internal notices", limit: 6 })</code></pre><div class="case-observation"><span>OBSERVATION</span><p id="case-observation-text">Returned candidates carry document paths and metadata. A search match is not a freshness guarantee.</p></div><div class="case-decision"><span id="case-decision-kind">NEXT OBSERVABLE CHOICE</span><p id="case-decision-text">Read a selected source, inspect its date, then decide whether it supports a useful brief.</p></div><div class="case-source"><span>SOURCE ANCHOR</span><code id="case-source">runner.py · knowledge_search / Knowledge Repo Guidance</code></div></div></div>
+        <div class="case-output"><span class="case-kicker">HOW TO VERIFY THIS OUTCOME</span><p id="case-output-text">A dated, source-linked brief, or an explicit statement that the indexed material cannot support a current update.</p></div>
         <div class="case-boundary"><span>IMPLEMENTATION BOUNDARY</span><p id="case-boundary-text">Live news subscriptions and scheduled publishing are not registered in this source. The existing metadata search is lexical, not a vector / RRF pipeline.</p></div>
         <p id="case-status" class="case-status" role="status" aria-live="polite">Internal news brief selected. Choose an observation or inspect the trace.</p>
       </div>
       <div class="case-runtime-facts"><article><span>WHO CHOOSES?</span><p>The model emits tool-call names and arguments. Deep Agents / LangGraph dispatches those calls, adds observations to state, and invokes the model again. A system prompt guides choices; it does not make every branch deterministic.</p></article><article><span>WHERE DOES IT LIVE?</span><p>Root files such as <code>/plan.md</code> and <code>/final_report.md</code> use the graph StateBackend. <code>/workspace/</code> resolves to a thread’s disk directory. <code>/knowledge/</code> is a separate read-only disk view.</p></article><article><span>WHAT IS A RETRY?</span><p>A model may revise arguments after a failed result. The business connector separately retries once after its recognized token-authentication response. UI export and voice-input failures return errors to the user; they do not automatically create another agent run.</p></article></div>
       <noscript><p class="case-noscript">The six cases cover source-based briefs, report export, Word extraction, voice input and meeting minutes, dataset reads, and business API calls. Live news ingestion and database writes remain extension points. Enable JavaScript to inspect the interactive traces.</p></noscript>
     </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 02</span><a href="#workspaces">Next: <strong>03 · Files & storage</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 02</span><a href="#workspaces">Next　<strong>03 · Files & storage</strong> <b aria-hidden="true">→</b></a></nav>
 
 <div id="part-built" class="part-divider">
-  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">II</div><div class="part-copy"><span class="part-label">PART II · HOW IT’S BUILT</span><h2 class="part-title">Look under<br><em>the interface.</em></h2><p>Where files actually live, who is allowed to run what, and what travels between the browser and the server.</p></div><nav class="part-chapters" aria-label="Part II chapters"><a href="#workspaces"><span>03</span>Files & storage</a><a href="#access-routing"><span>04</span>Access & routing</a><a href="#protocol"><span>05</span>What crosses the wire</a></nav></div>
+  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">II</div><div class="part-copy"><span class="part-label">PART II · HOW IT’S BUILT</span><h2 class="part-title">Where did delivery<br><em>stop?</em></h2><p>Start with the missing PDF. Trace the Markdown, the authorized thread and the result the interface displayed. Each leaves a different piece of evidence.</p></div><nav class="part-chapters" aria-label="Part II chapters"><a href="#workspaces"><span>03</span>Files & storage</a><a href="#access-routing"><span>04</span>Access & routing</a><a href="#protocol"><span>05</span>What crosses the wire</a></nav></div>
 </div>
 
 <section id="workspaces" class="ws-section" aria-labelledby="ws-heading">
   <div class="shell">
     <div class="ws-kicker"><span>03 / FILES &amp; STORAGE</span><span>OBSERVED IMPLEMENTATION · EXPLAINED AS A MODEL</span></div>
-    <div class="ws-heading-row"><h2 id="ws-heading">One workspace.<br><em>Three storage contracts.</em></h2><p>A draft can look like a file without being an OS file. The runtime routes virtual paths to conversation state, uploaded bytes, or curated knowledge. Each has a different owner, access path, and lifetime.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Files the Agent “sees” live in three different places: drafts in the conversation state, uploads on disk, and approved knowledge that is read-only. Each has a different owner and a different lifetime.</p>
+    <div class="ws-heading-row"><h2 id="ws-heading">The draft survived.<br><em>Where did the PDF go?</em></h2><p>The report in the file panel is a graph-state entry. The source upload lives on thread disk. Export takes browser-selected content through a temporary file and a converter. Those three objects have independent lifetimes.</p></div>
+    <p class="chapter-tldr" id="probe-storage"><span>RESTART TEST</span>Follow <b>Export a report</b> to the converter. Then compare restart and expiry below. Record which bytes still exist and which checkpoint was flushed before deciding to regenerate anything. <a href="#diagnose-export">Check the export symptom ↩</a></p>
     <div class="ws-lab" id="ws-lab">
       <div class="ws-toolbar"><div><span class="ws-badge">IMPLEMENTED PATTERN</span><h3>Follow a file through the boundary.</h3></div><span class="ws-small">Examples use synthetic content.</span></div>
       <div class="ws-route-tabs" role="group" aria-label="Choose a workspace operation">
@@ -257,12 +467,12 @@
     <div class="ws-sources"><span>REFERENCE CONTRACTS</span><a href="https://docs.langchain.com/oss/python/deepagents/backends" target="_blank" rel="noopener noreferrer">Deep Agents backends ↗</a><a href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener noreferrer">LangGraph persistence ↗</a></div>
   </div>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 03</span><a href="#access-routing">Next: <strong>04 · Access & routing</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 03</span><a href="#access-routing">Next　<strong>04 · Access & routing</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="access-routing" class="ctrl-section shell" aria-labelledby="ctrl-title">
   <div class="ctrl-kicker"><span>04 / ACCESS · ROUTING · SCHEDULING</span><span>KNOW WHICH BOUNDARY MAKES THE DECISION</span></div>
-  <div class="ctrl-heading"><h2 id="ctrl-title">Authority before reasoning.<br><em>Capacity before dispatch.</em></h2><p>A department selects a backend and its resources. The proxy checks access; the model chooses its next action. A production scheduler would make a separate capacity decision.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Before the model sees anything, a proxy checks who is asking and which department and conversation they may use. Change the inputs below to see exactly where a request is stopped.</p>
+  <div class="ctrl-heading"><h2 id="ctrl-title">Why does this thread<br><em>return 404?</em></h2><p>The operator can enter the department but cannot open a conversation from another browser. Resolve ownership before reasoning about backend choice or capacity. The scheduler in the third view is an extension.</p></div>
+    <p class="chapter-tldr" id="probe-owner"><span>OWNER CHECK</span>Hold origin, department credential and browser initialization constant. Change only <b>Requested resource</b> to another browser’s thread. Confirm that the proxy forwards no run. <a href="#diagnose-scope">Inspect the original request ↩</a></p>
   <div class="ctrl-lab">
     <div class="ctrl-tabs" role="tablist" aria-label="Inspect system control boundaries"><button role="tab" id="ctrl-tab-auth" data-control="auth" aria-selected="true" aria-controls="ctrl-panel">01 / Request authorization</button><button role="tab" id="ctrl-tab-routing" data-control="routing" aria-selected="false" tabindex="-1" aria-controls="ctrl-panel">02 / Department routing</button><button role="tab" id="ctrl-tab-scheduling" data-control="scheduling" aria-selected="false" tabindex="-1" aria-controls="ctrl-panel">03 / Scale-out scheduling</button></div>
     <div id="ctrl-panel" role="tabpanel" aria-labelledby="ctrl-tab-auth" tabindex="0">
@@ -277,12 +487,12 @@
   <div class="ctrl-cross-dept"><div><span class="ctrl-kicker">CROSS-DEPARTMENT WORK</span><h3>Coordination needs<br>an explicit handoff.</h3></div><div><p><strong>Current boundary:</strong> switching departments selects another backend, knowledge root, and browser-scoped history. All department processes load the same orchestrator and tool registry. A general-purpose subagent is not a cross-department superuser; no dedicated cross-department delegation tool is registered.</p><div class="ctrl-handoff"><span>Office request</span><b>→</b><span>Authorized data request</span><b>→</b><span>Other department</span><b>→</b><span>Reviewed evidence</span></div><p><span class="ctrl-badge ctrl-target">PRODUCTION EXTENSION</span> A coordinator would obtain separately authorized, minimal results from each source department, preserve provenance, and recheck access before sharing. This handoff is an architecture target, not an existing call path.</p></div></div>
   <noscript><p>Current access checks: same-origin request → department password → browser identity → permitted proxy route → thread ownership. A registered department maps to a fixed process. Employee SSO, shared cross-department workspaces, fair capacity queues, and cache-aware inference dispatch are separate production extensions.</p></noscript>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 04</span><a href="#protocol">Next: <strong>05 · What crosses the wire</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 04</span><a href="#protocol">Next　<strong>05 · What crosses the wire</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="protocol" class="proto-section shell" aria-labelledby="proto-title">
       <div class="proto-section-label"><span>05 / WHAT CROSSES THE WIRE</span><span>REQUEST → RUNTIME → INTERFACE</span></div>
-      <div class="proto-heading"><h2 id="proto-title">What crosses the wire?<br><em>Messages. State. Files.</em></h2><p>Inspect the supported LangGraph backend route: the user submits a message, the model emits tool calls, observations return, and streamed state becomes chat, tasks, and file previews.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>The browser sends a message; the server streams back messages and state. The interface turns that state into chat, task lists and file previews. Step through one real request below.</p>
+      <div class="proto-heading"><h2 id="proto-title">The tool finished.<br><em>Did the search succeed?</em></h2><p>The browser receives a tool response and can close its progress indicator even when the result contains an error. Trace one document lookup through the SDK and inspect the result linked to the original call.</p></div>
+    <p class="chapter-tldr" id="probe-message"><span>ERROR PACKET</span>Toggle <b>Inspect an error tool result</b>. Compare the same tool_call_id and the status inside its payload. An empty candidate list on a failed search leaves the business question open. <a href="#diagnose-query">Decide what to report ↩</a></p>
       <div class="proto-actual-provenance"><strong>OBSERVED IN SOURCE</strong><p>The inspected application uses the LangGraph React SDK, a Next.js proxy, and Deep Agents state. This is one backend implementation route; a Rust backend can preserve the same UI contracts through a compatible transport or a frontend adapter. The examples below reconstruct those contracts with anonymized messages. They are not captured network traffic.</p></div>
       <div class="proto-actual-map" aria-label="Actual frontend backend connection"><div><span>BROWSER</span><strong>useStream()</strong><small>messages · values · interrupts</small></div><b aria-hidden="true">⇄</b><div><span>NEXT.JS</span><strong>Thread proxy</strong><small>entry + owner check</small></div><b aria-hidden="true">⇄</b><div><span>LANGGRAPH</span><strong>Model / tool loop</strong><small>messages · files · todos</small></div><b aria-hidden="true">⇄</b><div><span>EXECUTION</span><strong>Tool + backend</strong><small>state · disk · connector</small></div></div>
       <div class="proto-actual-workbench"><div class="proto-bar"><span class="proto-kicker">ACTUAL CONTRACT / UPLOADED-DOCUMENT REQUEST</span><span class="proto-demo">SELECT AN OBSERVABLE BOUNDARY</span></div><div class="proto-actual-tabs" role="group" aria-label="Inspect actual source protocol"><button type="button" data-proto-actual-step="0" aria-pressed="true"><span>01 / USER</span>Submit message</button><button type="button" data-proto-actual-step="1" aria-pressed="false"><span>02 / SERVER</span>Proxy request</button><button type="button" data-proto-actual-step="2" aria-pressed="false"><span>03 / MODEL</span>Emit tool call</button><button type="button" data-proto-actual-step="3" aria-pressed="false"><span>04 / TOOL</span>Return observation</button><button type="button" data-proto-actual-step="4" aria-pressed="false"><span>05 / MODEL</span>Stream text</button><button type="button" data-proto-actual-step="5" aria-pressed="false"><span>06 / STATE</span>Project files + todos</button></div><div class="proto-actual-inspect"><div class="proto-actual-payload"><div class="proto-pane-heading"><span id="proto-actual-origin" class="proto-kicker">BROWSER → SDK</span><span id="proto-actual-format">SDK INPUT</span></div><pre id="proto-actual-code" tabindex="0" aria-label="Actual-contract illustrative payload"><code>stream.submit({
@@ -355,16 +565,16 @@ function apply(view, raw) {
       <p class="proto-sources">REFERENCE CONTRACTS <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header" target="_blank" rel="noopener noreferrer">WHATWG / event IDs & reconnect ↗</a><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events" target="_blank" rel="noopener noreferrer">MDN / SSE framing ↗</a><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools" target="_blank" rel="noopener noreferrer">MCP / tool schemas & results ↗</a><span>Application envelopes, replay retention, and projections above are explicit design choices; SSE alone does not provide durable execution or exactly-once effects.</span></p>
       </details>
     </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 05</span><a href="#backend-routes">Next: <strong>06 · Backend routes</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 05</span><a href="#backend-routes">Next　<strong>06 · Backend routes</strong> <b aria-hidden="true">→</b></a></nav>
 
 <div id="part-choices" class="part-divider">
-  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">III</div><div class="part-copy"><span class="part-label">PART III · DESIGN CHOICES</span><h2 class="part-title">Swap the parts.<br><em>Keep the boundaries.</em></h2><p>The same contracts can run on different backends, host different reasoning strategies and deploy to different machines. Finally: how this compares with other Agent projects.</p></div><nav class="part-chapters" aria-label="Part III chapters"><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a></nav></div>
+  <div class="shell part-inner"><div class="part-numeral" aria-hidden="true">III</div><div class="part-copy"><span class="part-label">PART III · DESIGN CHOICES</span><h2 class="part-title">What changes when<br><em>the agent can write?</em></h2><p>A work-order tool adds a recovery problem. Compare backends, review policies and deployment options against the same requirement before assigning responsibility.</p></div><nav class="part-chapters" aria-label="Part III chapters"><a href="#backend-routes"><span>06</span>Backend routes</a><a href="#agent-patterns"><span>07</span>Agent strategies</a><a href="#compatibility"><span>08</span>Deployment compatibility</a><a href="#positioning"><span>09</span>Where it fits</a></nav></div>
 </div>
 
 <section id="backend-routes" class="backend-section shell" aria-labelledby="backend-title">
   <div class="backend-kicker"><span>06 / BACKEND ROUTES</span><span>ONE AGENT CONTRACT · MULTIPLE RUNTIMES</span></div>
-  <div class="backend-heading"><h2 id="backend-title">LangGraph is one route.<br><em>Rust can carry the same system.</em></h2><p>The architecture requires scoped context, adaptive model decisions, tool execution, state, and a user-facing stream. LangGraph supplies one backend route. A custom Rust runtime can implement the same requirements and add precise control for more demanding operational scenarios.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>The same Agent contracts can run on LangGraph — the route the inspected application uses today — or on a custom Rust runtime when a workload needs tighter control over capacity, recovery and side effects.</p>
+  <div class="backend-heading"><h2 id="backend-title">Can a resumed run<br><em>send the order again?</em></h2><p>The inspected application uses LangGraph. For a possible future work-order tool, the Rust reference kernel tests how to record uncertainty. Its in-memory ledger does not supply durable recovery or an external provider.</p></div>
+    <p class="chapter-tldr" id="probe-effects"><span>LOST RECEIPT</span>Choose <b>External action, lost response</b>. Compare both routes. Name the component that can establish whether the external change happened and the evidence required before a retry. <a href="#diagnose-receipt">Reconcile the operation ↩</a></p>
   <div class="backend-shared" aria-label="Shared Agent contract"><span>AUTHORIZED CONTEXT</span><b aria-hidden="true">→</b><span>MODEL ⇄ TOOLS + OBSERVATIONS</span><b aria-hidden="true">→</b><span>STATE + USER INTERFACE</span><p>The model still chooses the next action. Backend selection chooses how that action is scheduled, stored, recovered, and delivered.</p></div>
   <div class="backend-lab">
     <div class="backend-tabs" role="tablist" aria-label="Select a backend implementation route">
@@ -385,12 +595,12 @@ function apply(view, raw) {
   <p class="backend-integration"><strong>Frontend integration:</strong> preserving the existing React SDK requires a Rust adapter that implements its thread/run, message/value, cancellation, and error contracts. A custom Rust API uses a corresponding frontend adapter. Backend routes can share the same user experience through either integration.</p>
   <noscript><p>LangGraph is one supported backend implementation. Rust can implement the same adaptive Agent, storage, tool, authorization, and streaming requirements. Inspect the table for contract mappings and the downloadable kernel for implemented execution semantics.</p></noscript>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 06</span><a href="#agent-patterns">Next: <strong>07 · Agent strategies</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 06</span><a href="#agent-patterns">Next　<strong>07 · Agent strategies</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="agent-patterns" class="land-section pattern-section shell" aria-labelledby="pattern-title">
   <div class="land-kicker"><span>07 / AGENT STRATEGIES</span><span>DEFINITION → STATE → POLICY → RUNTIME</span></div>
-  <div class="land-heading"><h2 id="pattern-title">Many strategies.<br><em>One set of execution contracts.</em></h2><p>ReAct, planning, reflection, and tree search describe different decision policies. Represent their state, actions, observations, and evaluations explicitly, then run them inside the same scoped resource and delivery contracts.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>ReAct, planning, reflection and tree search are different ways of choosing the next action. They all plug into the same loop, and the same access, storage and delivery boundaries.</p>
+  <div class="land-heading"><h2 id="pattern-title">Can a better plan<br><em>authorize a change?</em></h2><p>The operator asks to fix a business record. Planning can propose the correction. Retrieval can justify it. Neither creates a registered write capability. Compare what each strategy needs from an execution backend.</p></div>
+    <p class="chapter-tldr" id="probe-approval"><span>HUMAN REVIEW</span>Select <b>Human-in-the-Loop</b>. Between approval and execution, revoke access or change the payload. A real write adapter would need to reject the stale authorization and bind approval to the reviewed content. <a href="#diagnose-write">Check the current capability ↩</a></p>
   <div class="pattern-model"><div><span>REQUEST CONTEXT</span><code>C = identity, scope, query, resources</code></div><div><span>STRATEGY SELECTS</span><code>aₜ = π(C, Sₜ)</code></div><div><span>RUNTIME EXECUTES</span><code>oₜ = execute(aₜ, authority, budget)</code></div><div><span>STATE ADVANCES</span><code>Sₜ₊₁ = update(Sₜ, aₜ, oₜ)</code></div><p>A strategy can include additional model/evaluator calls and branch state. The notation describes application state and visible decisions; it does not expose private model reasoning.</p></div>
   <div class="pattern-tabs" role="tablist" aria-label="Inspect an Agent strategy">
     <button id="pattern-tab-react" role="tab" data-pattern="react" aria-selected="true" aria-controls="pattern-panel">ReAct<span>Decision / action / observation</span></button>
@@ -418,13 +628,13 @@ stop = enough evidence or explicit limit</pre><p id="pattern-precision">A modern
   <div class="pattern-conclusion"><h3>Strategies compose.<br><em>Operating guarantees stay explicit.</em></h3><p>A planning Agent can retrieve evidence, delegate a subtask, compare candidate solutions, ask for review, and then resume. Each behavior occupies a defined place in the state and execution model. A complete implementation supplies the policy, evaluator, memory, and budgets that its chosen algorithm requires.</p><a href="#backend-routes">Revisit how LangGraph and Rust implement the same contracts ↑</a></div>
   <noscript><p>ReAct uses an action/observation loop. Plan-and-Execute adds a plan and executor. Reflexion adds feedback memory. Tree of Thoughts and LATS add search controllers and candidate state. RAG adds evidence. Multi-Agent adds scoped delegation. Human-in-the-Loop adds a review boundary. These compose within a shared runtime; specific algorithms require their own policies and evaluation.</p></noscript>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 07</span><a href="#compatibility">Next: <strong>08 · Deployment compatibility</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 07</span><a href="#compatibility">Next　<strong>08 · Deployment compatibility</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="compatibility" class="ws-section ws-compat-section" aria-labelledby="ws-compat-heading">
   <div class="shell">
     <div class="ws-kicker"><span>08 / DEPLOYMENT COMPATIBILITY</span><span>APPLICATION PORTABILITY + MODEL EXECUTION</span></div>
-    <div class="ws-heading-row"><h2 id="ws-compat-heading">Two contracts.<br><em>Two validation paths.</em></h2><p>Packaging the service does not port the model’s kernels. Adapting an accelerator does not make every Python extension or CLI binary portable. Validate both paths against the intended machine.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Moving the application to a new machine and running the model on a new chip are two separate problems. Pick a target for each and see what has to be validated.</p>
+    <div class="ws-heading-row"><h2 id="ws-compat-heading">Would a redeployment<br><em>preserve the report?</em></h2><p>After moving the service, a working model endpoint can coexist with a missing upload mount or PDF engine. Test a known input through the application path, then test the model separately.</p></div>
+    <p class="chapter-tldr" id="probe-deployment"><span>PORTABILITY</span>Keep the HTTP endpoint fixed and switch the deployment target. Verify access to the same authorized upload, resume a saved thread and convert its reviewed report. Targets marked as designs still need those tests. <a href="#diagnose-scope">Rule out an ownership failure ↩</a></p>
     <div class="ws-compat-controls"><label for="ws-software-target"><span>01 / Application deployment</span><select id="ws-software-target"><option value="container">Observed · Ubuntu + OCI container</option><option value="kubernetes">Design target · Kubernetes deployment</option><option value="musl">Design target · musl native helper</option></select></label><label for="ws-model-target"><span>02 / Model execution</span><select id="ws-model-target"><option value="endpoint">Observed · compatible HTTP endpoint</option><option value="ascend">Design target · Ascend / CANN backend</option></select></label></div>
     <div class="ws-compat-diagram" id="ws-compat-diagram">
       <div class="ws-compat-lane ws-software-lane"><div class="ws-lane-heading"><span class="ws-overline">A / SOFTWARE & OPERATING ENVIRONMENT</span><span id="ws-software-status" class="ws-badge">OBSERVED</span></div><div id="ws-software-flow" class="ws-compat-flow"></div><p id="ws-software-detail"></p><div class="ws-contract"><span>VALIDATE</span><strong id="ws-software-check"></strong></div></div>
@@ -437,12 +647,12 @@ stop = enough evidence or explicit limit</pre><p id="pattern-precision">A modern
     <noscript><p class="ws-lifecycle-note">The source examined contains a Python graph service, Node-based UI, Ubuntu container definitions, and HTTP model integration. Kubernetes manifests, musl native builds, and Ascend kernels are design targets here; they are not verified implementation claims.</p></noscript>
   </div>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 08</span><a href="#positioning">Next: <strong>09 · Where it fits</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 08</span><a href="#positioning">Next　<strong>09 · Where it fits</strong> <b aria-hidden="true">→</b></a></nav>
 
 <section id="positioning" class="land-section shell" aria-labelledby="land-title">
   <div class="land-kicker"><span>09 / WHERE IT FITS</span><span>COMPARE RESPONSIBILITIES · CHOOSE WHAT YOU OWN</span></div>
-  <div class="land-heading"><h2 id="land-title">Own the operating contract.<br><em>Compose the intelligence.</em></h2><p>Our focus is an enterprise execution architecture: departments, state, workspaces, tools, recovery, and delivery share an explicit contract. Agent strategies and backend implementations can evolve inside that boundary.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Dify, LangChain, LangGraph, Codex, Claude Code and Pi each solve part of the stack. This architecture focuses on the enterprise contract around them: who may act, where data lives, and how work recovers.</p>
+  <div class="land-heading"><h2 id="land-title">Who owns the result<br><em>after a framework swap?</em></h2><p>Consider replacing the orchestration layer while the operator still needs the same report. Use the comparisons to identify which component enforces ownership, retains the draft and confirms any external change.</p></div>
+    <p class="chapter-tldr" id="probe-integration"><span>HANDOFF TEST</span>Keep the same input and acceptance cases. An alternate runtime must stop a foreign thread, preserve the reviewed report after export failure and leave unverified effects unresolved. Check each guarantee against its implementation. <a href="#diagnose-write">Return to the proposed correction ↩</a></p>
   <div class="land-stack" aria-label="The system's position in the Agent stack"><div><span>PRODUCT</span><strong>People · departments · business systems</strong></div><div class="land-stack-focus"><span>OUR ARCHITECTURE</span><strong>Scope · state · resources · execution · delivery</strong><small>Where business authority and runtime behavior meet</small></div><div><span>COMPOSABLE PARTS</span><strong>Strategies + harness + backend adapters</strong><small>LangGraph route · custom Rust route</small></div><div><span>CAPABILITIES</span><strong>Models · tools · storage · compute</strong></div></div>
   <p class="land-editorial">Select a project to compare its center of gravity and the integration decision. Product descriptions use linked primary sources, checked October 2026. The comparison is architectural analysis; these projects overlap and can be combined.</p>
   <div class="land-tabs" role="tablist" aria-label="Compare related projects">
@@ -464,7 +674,7 @@ stop = enough evidence or explicit limit</pre><p id="pattern-precision">A modern
   <p class="land-notes-link"><a href="./assets/positioning-notes.md" download>Download the comparison and strategy mapping notes ↓</a></p>
   <noscript><p>Dify emphasizes application delivery; LangChain offers Agent construction and integrations; LangGraph provides orchestration; Codex and Claude Code combine Agent products with embeddable capabilities; Pi supplies an extensible harness. This architecture focuses on the enterprise operating contracts around those components.</p></noscript>
 </section>
-<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 09</span><a href="#engineering-reference">Next: <strong>Optional reference labs</strong> <b aria-hidden="true">→</b></a></nav>
+<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER 09</span><a href="#engineering-reference">Next　<strong>Optional reference labs</strong> <b aria-hidden="true">→</b></a></nav>
     <!-- INTERACTIVE_ATLAS_END -->
 
     <details id="engineering-reference" class="atlas-reference">
@@ -474,7 +684,7 @@ stop = enough evidence or explicit limit</pre><p id="pattern-precision">A modern
 <section id="mechanisms" class="mech-section" aria-labelledby="mech-heading">
   <div class="shell mech-shell">
     <div class="mech-kicker"><span>REFERENCE / MECHANISM ATLAS</span><span>CHANGE AN INPUT. INSPECT THE CONSEQUENCE.</span></div>
-    <div class="mech-heading-row"><h2 id="mech-heading">Open the <em>black box.</em></h2><p>Eight general engineering mechanisms; conceptual models, not a claim of shipped functionality. Explore the data paths, change the constraints, and see which guarantees must hold.</p></div>
+    <div class="mech-heading-row"><h2 id="mech-heading">Open the <em>black box.</em></h2><p>Eight design experiments for the questions left open by the application and reference kernel. Explore the data paths, change the constraints, and see which guarantees must hold.</p></div>
     <div class="mech-app" id="mech-app" hidden>
       <div class="mech-tabs" role="tablist" aria-label="Core system mechanisms">
         <button id="mech-tab-query" role="tab" aria-selected="true" aria-controls="mech-panel" data-mech="query"><span>01</span> Query & retrieval</button>
@@ -581,7 +791,7 @@ let delta = registry.resolve(node_id)?(
 
     <section class="closing shell reveal"><div class="closing-mark" aria-hidden="true">↗</div><div><span class="eyebrow">THE ENGINEERING STANDARD</span><h2>Know what runs.<br>Show what <em>changes.</em></h2><p>Implementation evidence. Explicit boundaries. Reviewable extensions.</p></div><div class="closing-actions"><a class="button button-dark" href="./assets/implementation-notes.md" download>Download implementation notes <span aria-hidden="true">↗</span></a><a class="text-link" href="./assets/runtime-kernel.zip" download>Download Rust source + tests <span aria-hidden="true">↗</span></a><button id="copy-principle" class="text-link">Copy the operating principle <span aria-hidden="true">↗</span></button><span id="copy-feedback" class="micro-copy" role="status"></span></div></section>
   </main>
-  <footer class="site-footer shell"><div><a class="wordmark" href="#"><span class="brand-symbol" aria-hidden="true">↗</span><span>SYSTEMS / FIELDNOTES</span></a><p>Implementation-led field guide · English edition · 2026<br>Real project foundations. Clearly labeled architecture and modeled scenarios.</p></div><div class="footer-sources"><span class="mono">TECHNICAL REFERENCES</span><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noreferrer">Row security ↗</a><a href="https://redis.io/docs/latest/operate/oss_and_stack/management/replication/" target="_blank" rel="noreferrer">Replication boundaries ↗</a><a href="https://musl.libc.org/about.html" target="_blank" rel="noreferrer">musl compatibility ↗</a><a href="https://onnxruntime.ai/docs/execution-providers/" target="_blank" rel="noreferrer">Execution providers ↗</a></div><a class="back-top mono" href="#">BACK TO TOP ↑</a></footer>
+  <footer class="site-footer shell"><div><a class="wordmark" href="#"><span class="brand-symbol" aria-hidden="true">↗</span><span>SYSTEMS / FIELDNOTES</span></a><p>Bilingual case study · English field guide · 2026<br>Real project foundations. Clearly labeled architecture and modeled scenarios.</p></div><div class="footer-sources"><span class="mono">TECHNICAL REFERENCES</span><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noreferrer">Row security ↗</a><a href="https://redis.io/docs/latest/operate/oss_and_stack/management/replication/" target="_blank" rel="noreferrer">Replication boundaries ↗</a><a href="https://musl.libc.org/about.html" target="_blank" rel="noreferrer">musl compatibility ↗</a><a href="https://onnxruntime.ai/docs/execution-providers/" target="_blank" rel="noreferrer">Execution providers ↗</a></div><a class="back-top mono" href="#">BACK TO TOP ↑</a></footer>
   <noscript><div class="noscript-note">The full case study is readable without JavaScript. Enable JavaScript to explore the architecture, permission scopes, and recovery simulations.</div></noscript>
 </body>
 </html>

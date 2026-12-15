@@ -1,8 +1,8 @@
 <section id="workspaces" class="ws-section" aria-labelledby="ws-heading">
   <div class="shell">
     <div class="ws-kicker"><span>03 / FILES &amp; STORAGE</span><span>OBSERVED IMPLEMENTATION · EXPLAINED AS A MODEL</span></div>
-    <div class="ws-heading-row"><h2 id="ws-heading">One workspace.<br><em>Three storage contracts.</em></h2><p>A draft can look like a file without being an OS file. The runtime routes virtual paths to conversation state, uploaded bytes, or curated knowledge. Each has a different owner, access path, and lifetime.</p></div>
-    <p class="chapter-tldr"><span>IN PLAIN TERMS</span>Files the Agent “sees” live in three different places: drafts in the conversation state, uploads on disk, and approved knowledge that is read-only. Each has a different owner and a different lifetime.</p>
+    <div class="ws-heading-row"><h2 id="ws-heading">The draft survived.<br><em>Where did the PDF go?</em></h2><p>The report in the file panel is a graph-state entry. The source upload lives on thread disk. Export takes browser-selected content through a temporary file and a converter. Those three objects have independent lifetimes.</p></div>
+    <p class="chapter-tldr" id="probe-storage"><span>RESTART TEST</span>Follow <b>Export a report</b> to the converter. Then compare restart and expiry below. Record which bytes still exist and which checkpoint was flushed before deciding to regenerate anything. <a href="#diagnose-export">Check the export symptom ↩</a></p>
     <div class="ws-lab" id="ws-lab">
       <div class="ws-toolbar"><div><span class="ws-badge">IMPLEMENTED PATTERN</span><h3>Follow a file through the boundary.</h3></div><span class="ws-small">Examples use synthetic content.</span></div>
       <div class="ws-route-tabs" role="group" aria-label="Choose a workspace operation">

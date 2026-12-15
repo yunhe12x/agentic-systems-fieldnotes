@@ -1,0 +1,99 @@
+<section id="case" class="shell" aria-labelledby="hero-title" lang="zh-CN">
+  <div class="rc-bar">
+    <a class="rc-home" href="https://yunhe12x.github.io/haokun12x.github.io/#agent-runtime">
+      <span aria-hidden="true">←</span> <span lang="zh-CN">周涵韬 · 作品集</span><span lang="en">Hantao Zhou · Portfolio</span>
+    </a>
+    <div class="rc-lang" role="group" aria-label="案例语言 / Case language" hidden>
+      <button type="button" data-lang="zh-CN" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <div class="rc-top">
+    <div class="rc-intro">
+      <p class="rc-label">04 &nbsp; / &nbsp; AGENT RUNTIME</p>
+      <h1 id="hero-title"><span lang="zh-CN">工单提交超时，<br><em>还能再发一次吗？</em></span><span lang="en">A tool timed out.<br><em>Can we retry?</em></span></h1>
+      <p class="rc-lede" lang="zh-CN">超时只说明没收到回执。先核对原操作编号。服务方能证明之前没有执行、申请内容未变、当前权限仍有效，才能再次发送。</p>
+      <p class="rc-lede" lang="en">A lost reply leaves the outcome open. Look up the work order by its original operation ID. Require proof of non-execution, unchanged intent and current authority before another attempt.</p>
+      <div class="rc-role">
+        <strong lang="zh-CN">企业办公与运维智能体平台 · 项目总架构师</strong>
+        <strong lang="en">Lead architect · Enterprise office and operations agents</strong>
+        <p lang="zh-CN">我负责平台架构，在 LangGraph 上设计工作流，按部门和会话隔离工具、文件与知识库。为研究外部写操作的恢复边界，我另写了一个 Rust 参考内核。这里用合成工单演示它的行为。</p>
+        <p lang="en">I designed the LangGraph workflows and scoped tools, files and knowledge by department and conversation. I built a separate Rust reference kernel to test how external writes recover. This example uses a synthetic work order.</p>
+      </div>
+      <div class="rc-actions">
+        <a href="#case-proof" class="button button-dark"><span lang="zh-CN">查看验证依据</span><span lang="en">Inspect the tests</span> <span aria-hidden="true">↓</span></a>
+        <a href="#investigation" class="text-link"><span lang="zh-CN">排查一次检修请求</span><span lang="en">Trace a maintenance request</span> <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <section class="rc-lab" aria-labelledby="rc-lab-name">
+      <header class="rc-head">
+        <h2 id="rc-lab-name"><span lang="zh-CN">Rust 参考内核 · 行为推演</span><span lang="en">Rust reference · Simulation</span></h2>
+        <button id="rc-reset" type="button" hidden><span aria-hidden="true">↺</span> <span lang="zh-CN">重置</span><span lang="en">Reset</span></button>
+      </header>
+      <div class="rc-inside">
+        <div class="rc-operation"><b>workorder:draft</b><span>op:1</span></div>
+        <ol class="rc-track">
+          <li><code>Prepared</code><span lang="zh-CN">登记意图</span><span lang="en">Intent saved</span></li>
+          <li><code>Sent</code><span lang="zh-CN">发送请求</span><span lang="en">Request sent</span></li>
+          <li><code>Unknown</code><span lang="zh-CN">回执超时</span><span lang="en">Reply lost</span></li>
+        </ol>
+        <fieldset class="rc-options" hidden>
+          <legend><span lang="zh-CN">对比首次超时后的三种核对结果</span><span lang="en">Compare outcomes after the first timeout</span></legend>
+          <div>
+            <button type="button" data-answer="Confirmed" aria-pressed="false"><span lang="zh-CN">查到回执</span><span lang="en">Receipt found</span></button>
+            <button type="button" data-answer="DefinitelyAbsent" aria-pressed="false"><span lang="zh-CN">确认未执行</span><span lang="en">No effect proven</span></button>
+            <button type="button" data-answer="Indeterminate" aria-pressed="false"><span lang="zh-CN">暂时查不到</span><span lang="en">Inconclusive</span></button>
+          </div>
+        </fieldset>
+        <div class="rc-result" role="status" aria-atomic="true">
+          <div class="rc-metrics">
+            <div><span lang="zh-CN">当前状态</span><span lang="en">Ledger state</span><code id="rc-state">Unknown</code></div>
+            <div><span lang="zh-CN">发送次数</span><span lang="en">Sends</span><code id="rc-count">1</code></div>
+          </div>
+          <p id="rc-reason"><span lang="zh-CN">工单可能已经创建。保留原操作编号，等待服务方核对。重复发送可能生成两张工单。</span><span lang="en">The work order may already exist. Keep the operation ID and reconcile it with the provider. A second send could create a duplicate.</span></p>
+        </div>
+        <label id="rc-guard" hidden>
+          <span lang="zh-CN">再次发送前</span><span lang="en">Before another attempt</span>
+          <select id="rc-condition" aria-label="再次发送前的条件 / Retry precondition">
+            <option value="same">内容与权限未变</option>
+            <option value="changed">原编号，但改了内容</option>
+            <option value="revoked">收回了操作权限</option>
+          </select>
+        </label>
+        <div class="rc-controls" hidden>
+          <button id="rc-retry" type="button"><span lang="zh-CN">尝试重发</span><span lang="en">Try resending</span><span aria-hidden="true"> →</span></button>
+          <span lang="zh-CN">仅在浏览器中模拟</span><span lang="en">Local simulation only</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="case-proof" class="rc-proof">
+    <div>
+      <p class="rc-label">01 / RUST &nbsp; · &nbsp; REFERENCE KERNEL</p>
+      <h2><span lang="zh-CN">怎样验证重试规则？</span><span lang="en">How do we test retries?</span></h2>
+      <p lang="zh-CN">13 项行为测试中，下面两项直接检查发送次数。内核使用内存账本。跨进程恢复还需要持久化存储和能核对业务结果的外部服务。</p>
+      <p lang="en">Two of the 13 tests check send counts directly. The kernel uses an in-memory ledger. Crash recovery also needs durable records and a provider that can verify the outcome.</p>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L407-L418">
+        <span lang="zh-CN">结果不明时拦截重发，核实成功后仍只发送一次</span><span lang="en">Block unknown retries and confirm a single send</span><i>↗</i>
+      </a>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L455-L461">
+        <span lang="zh-CN">确认未执行后，允许第二次发送</span><span lang="en">Allow a second send after proof of non-execution</span><i>↗</i>
+      </a>
+      <a href="https://github.com/yunhe12x/agentic-systems-fieldnotes/blob/main/examples/runtime-kernel/main.rs#L232-L271"><span lang="zh-CN">读 EffectLedger 的权限复核、内容冲突和核对分支</span><span lang="en">Inspect capability checks, conflicts and reconciliation</span><i>↗</i></a>
+      <a href="./assets/runtime-kernel.zip" download><span lang="zh-CN">下载 Rust 源码、测试和运行说明</span><span lang="en">Rust source, tests and README</span><i>↓</i></a>
+    </div>
+    <div>
+      <p class="rc-label">02 / LANGGRAPH &nbsp; · &nbsp; FIELD GUIDE</p>
+      <h2><span lang="zh-CN">实际交付了哪些能力？</span><span lang="en">What did we deliver?</span></h2>
+      <p lang="zh-CN">办公和运维两个入口覆盖 10 个部门。沿一条请求看平台怎样确定所属部门、限定能读取的资料，再把工具结果流式返回给用户。</p>
+      <p lang="en">The office and operations applications cover ten departments. Follow a request from department routing and file access through to the streamed response.</p>
+      <a href="#investigation"><span lang="zh-CN">检修报告没收到，哪一步需要补做？</span><span lang="en">No maintenance report arrived. What can we repeat?</span><i>↓</i></a>
+      <a href="#overview"><span lang="zh-CN">00　系统全景与 71 秒导览</span><span lang="en">00　System map and 71-second tour</span><i>↓</i></a>
+      <a href="#workspaces"><span lang="zh-CN">03　会话状态、上传文件与只读知识库</span><span lang="en">03　State, uploads and read-only knowledge</span><i>↓</i></a>
+      <a href="#access-routing"><span lang="zh-CN">04　部门路由与工具权限</span><span lang="en">04　Department routing and access</span><i>↓</i></a>
+      <a href="#backend-routes"><span lang="zh-CN">06　对比 LangGraph 与 Rust 的执行机制</span><span lang="en">06　Compare the LangGraph and Rust routes</span><i>↓</i></a>
+    </div>
+  </div>
+</section>

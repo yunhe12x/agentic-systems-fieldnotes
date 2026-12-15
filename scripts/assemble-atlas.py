@@ -4,14 +4,14 @@ from pathlib import Path
 from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parent.parent
-# Reading order: overview, then Part I (behaviour), Part II (internals), Part III (design choices).
-MODULES = ('overview',
+# A standalone case leads into the original field guide and its numbered chapters.
+MODULES = ('case', 'investigation', 'overview',
            'part-1', 'journey', 'cases',
            'part-2', 'workspaces', 'control', 'protocol',
            'part-3', 'backends', 'patterns', 'compatibility', 'landscape')
 # Numbered chapters, in order: (fragment, anchor, title shown in the "next chapter" link).
 CHAPTERS = (('journey', 'request-lifecycle', 'The Agent loop'),
-            ('cases', 'cases', 'Six real use cases'),
+            ('cases', 'cases', 'Six request traces'),
             ('workspaces', 'workspaces', 'Files & storage'),
             ('control', 'access-routing', 'Access & routing'),
             ('protocol', 'protocol', 'What crosses the wire'),
@@ -45,11 +45,11 @@ def next_link(name):
     else:
         label, target = 'Optional reference labs', '#engineering-reference'
     return (f'\n<nav class="chapter-next shell" aria-label="Continue reading"><span>END OF CHAPTER {i + 1:02d}</span>'
-            f'<a href="{target}">Next: <strong>{label}</strong> <b aria-hidden="true">→</b></a></nav>')
+            f'<a href="{target}">Next　<strong>{label}</strong> <b aria-hidden="true">→</b></a></nav>')
 
 page = ROOT / 'dist/index.html'
-text = page.read_text()
-parts = [(ROOT / 'src/sections' / f'{name}.html').read_text().strip() + next_link(name) for name in MODULES]
+text = page.read_text(encoding='utf-8')
+parts = [(ROOT / 'src/sections' / f'{name}.html').read_text(encoding='utf-8').strip() + next_link(name) for name in MODULES]
 block = START + '\n' + '\n\n'.join(parts) + '\n    ' + END
 if '<!-- INTERACTIVE_ATLAS -->' in text:
     text = text.replace('<!-- INTERACTIVE_ATLAS -->', block)
@@ -57,9 +57,9 @@ else:
     before, remainder = text.split(START, 1)
     _, after = remainder.split(END, 1)
     text = before + block + after
-reference = (ROOT / 'src/sections/mechanisms.html').read_text().strip()
+reference = (ROOT / 'src/sections/mechanisms.html').read_text(encoding='utf-8').strip()
 reference = reference.replace('02 / MECHANISM ATLAS', 'REFERENCE / MECHANISM ATLAS')
-reference = reference.replace('Eight mechanisms that make an agent system operable.', 'Eight general engineering mechanisms; conceptual models, not a claim of shipped functionality.')
+reference = reference.replace('Eight mechanisms that make an agent system operable.', 'Eight design experiments for the questions left open by the application and reference kernel.')
 a, rest = text.split('<!-- REFERENCE_MECHANISMS_START -->', 1)
 _, b = rest.split('<!-- REFERENCE_MECHANISMS_END -->', 1)
 text = a + '<!-- REFERENCE_MECHANISMS_START -->\n' + reference + '\n<!-- REFERENCE_MECHANISMS_END -->' + b
@@ -68,5 +68,5 @@ for name in (*MODULES, 'mechanisms', *SHARED):
         if (ROOT / 'dist' / f'{name}.{ext}').exists() and tag not in text:
             text = text.replace('</head>', tag + '\n</head>')
 IdCheck().feed(text)
-page.write_text(text)
+page.write_text(text, encoding='utf-8')
 print(f'Assembled {len(MODULES)} main fragments ({len(CHAPTERS)} chapters) and the reference atlas; HTML IDs are unique.')
